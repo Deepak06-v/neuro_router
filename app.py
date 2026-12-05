@@ -7,7 +7,7 @@ import pandas as pd
 import altair as alt
 import streamlit as st
 
-from config import BUDGET, BudgetConfig, DB_PATH, MODELS, get_groq_api_key
+from config import BUDGET, BudgetConfig, DB_PATH, MODELS, get_groq_api_key, is_public_deployment
 from src.evaluator import EVAL_CHART_PATH, EVAL_RESULTS_PATH, run_evaluation
 from src.llm_client import GroqLLMClient
 from src.pipeline import NeuroRoutePipeline
@@ -56,7 +56,12 @@ def _render_result_inspector(result: ExecutionResult, log_id: int | None, storag
     col1, col2, col3, col4, col5 = st.columns(5)
     col1.metric("Confidence", f"{conf:.2f}")
     col2.metric("Total Cost", f"${result.total_cost_usd:.6f}")
-    col3.metric("Latency", f"{result.total_latency_ms:.0f} ms")
+    col3.metric(
+        "Model Latency",
+        f"{result.total_latency_ms:.0f} ms",
+        delta=f"Retry wait: {result.total_retry_wait_ms:.0f} ms" if result.total_retry_wait_ms else None,
+        delta_color="off",
+    )
     col4.metric("Tokens", f"{result.total_tokens}")
     status_label = "Staff Referral" if result.referred_to_staff else ("Escalated" if result.escalated else "Direct")
     col5.metric("Outcome", status_label)
@@ -137,6 +142,7 @@ def _render_result_inspector(result: ExecutionResult, log_id: int | None, storag
                 "Component": s.component,
                 "Status": s.status,
                 "Latency (ms)": s.latency_ms,
+                "Retry Wait (ms)": s.retry_wait_ms,
                 "Tokens": s.total_tokens,
                 "Cost ($)": round(s.cost_usd, 6),
                 "Summary": s.output_summary,
@@ -280,7 +286,15 @@ def render_eval_and_adaptation_tab(storage: QueryStorage) -> None:
     st.header("Evaluation (NeuroRoute vs Always-Large) & Adaptation Memory")
 
     st.subheader("1. Benchmark Results (40 Labelled Queries)")
-    if st.button("Run Fresh Benchmark (Rate-Limit Paced)", key="run_eval_btn"):
+    public_mode = is_public_deployment()
+    if st.button(
+        "Run Fresh Benchmark (Rate-Limit Paced)",
+        key="run_eval_btn",
+        disabled=public_mode,
+        help="Disabled on public deployments to protect API quota; showing saved benchmark results below."
+        if public_mode
+        else None,
+    ):
         progress_bar = st.progress(0.0, text="Running evaluation...")
 
         def _cb(idx: int, total: int, rec: dict) -> None:
@@ -288,6 +302,8 @@ def render_eval_and_adaptation_tab(storage: QueryStorage) -> None:
 
         run_evaluation(progress_callback=_cb)
         st.success("Benchmark completed and saved!")
+    if public_mode:
+        st.caption("Live benchmark re-runs are disabled in public deployment mode to protect API rate limits.")
 
     if EVAL_RESULTS_PATH.exists():
         payload = json.loads(EVAL_RESULTS_PATH.read_text(encoding="utf-8"))

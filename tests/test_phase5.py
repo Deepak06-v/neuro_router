@@ -99,7 +99,7 @@ def test_adaptation_engine_forces_large_for_similar_past_failure(tmp_path: Path)
             })),
         ]
     )
-    pipeline = NeuroRoutePipeline(llm_client=stub, storage=storage)
+    pipeline = NeuroRoutePipeline(llm_client=stub, storage=storage, estimator_mode="llm")
     res = pipeline.run("How much is the hostel late fee after the grace period?")
     assert "generate_large" in res.path_taken
     assert res.adaptation_hint.get("force_large") is True

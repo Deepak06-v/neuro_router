@@ -68,7 +68,7 @@ def test_estimator_parses_valid_and_fenced_json():
     {"complexity": "HIGH", "risk": "medium", "needs_retrieval": true, "needs_calculator": "false", "reason": "Policy comparison."}
     ```"""
     stub = _StubLLMClient([_ok_response(fenced, tokens=80, cost=0.00005)])
-    estimator = ComplexityEstimator(llm_client=stub, use_llm=True)
+    estimator = ComplexityEstimator(llm_client=stub, mode="llm")
 
     est = estimator.estimate("Compare hostel refund rules for semester withdrawal.")
 
@@ -82,7 +82,7 @@ def test_estimator_parses_valid_and_fenced_json():
 
 def test_estimator_falls_back_to_rules_on_bad_json_or_api_error():
     bad_json_stub = _StubLLMClient([_ok_response("Not valid json at all")])
-    est1 = ComplexityEstimator(llm_client=bad_json_stub, use_llm=True).estimate(
+    est1 = ComplexityEstimator(llm_client=bad_json_stub, mode="llm").estimate(
         "Calculate total late fee for 5 days at 50 per day"
     )
     assert est1.source == "rule_fallback"
@@ -90,7 +90,7 @@ def test_estimator_falls_back_to_rules_on_bad_json_or_api_error():
     assert est1.needs_retrieval is True  # 'fee' keyword
 
     err_stub = _StubLLMClient([_err_response("429 Too Many Requests")])
-    est2 = ComplexityEstimator(llm_client=err_stub, use_llm=True).estimate(
+    est2 = ComplexityEstimator(llm_client=err_stub, mode="llm").estimate(
         "I want to file a disciplinary suspension appeal"
     )
     assert est2.source == "rule_fallback"
@@ -98,15 +98,47 @@ def test_estimator_falls_back_to_rules_on_bad_json_or_api_error():
     assert est2.complexity == "high"
 
 
-def test_rule_based_estimator_handles_trivial_query():
+def test_rule_based_estimator_handles_trivial_and_attendance_streak_queries():
     est = rule_based_estimate("Hello, what can you help me with?")
     assert est.complexity == "low"
     assert est.risk == "low"
     assert est.needs_retrieval is False
     assert est.needs_calculator is False
 
+    est_att = rule_based_estimate(
+        "I have attended 42 of 70 classes. How many more in a row to reach 75%?"
+    )
+    assert est_att.needs_retrieval is True
+    assert est_att.needs_calculator is True
 
-def test_planner_builds_distinct_dags_and_fan_in():
+
+def test_auto_estimator_uses_rules_for_clear_and_llm_for_ambiguous():
+    # Clear case should not consume an LLM call
+    stub_clear = _StubLLMClient([])
+    est_clear = ComplexityEstimator(llm_client=stub_clear, mode="auto").estimate(
+        "I have attended 42 of 70 classes. How many more in a row to reach 75%?"
+    )
+    assert est_clear.source == "rule_clear"
+    assert est_clear.needs_retrieval is True
+    assert est_clear.needs_calculator is True
+    assert len(stub_clear.calls) == 0
+
+    # Ambiguous query (no explicit campus/math keywords) invokes LLM estimator
+    stub_amb = _StubLLMClient(
+        [
+            _ok_response(
+                '{"complexity":"low","risk":"low","needs_retrieval":true,"needs_calculator":false,"reason":"Pool check"}'
+            )
+        ]
+    )
+    est_amb = ComplexityEstimator(llm_client=stub_amb, mode="auto").estimate(
+        "What are the lifeguard hours for the Olympic swimming pool?"
+    )
+    assert est_amb.source == "llm"
+    assert len(stub_amb.calls) == 1
+
+
+def test_planner_builds_distinct_dags_and_retrieve_before_calculate():
     planner = GraphPlanner()
 
     # 1. Trivial query: small -> confidence_check -> escalate (no retrieve/calc/verify)
@@ -114,11 +146,15 @@ def test_planner_builds_distinct_dags_and_fan_in():
     g_simple = planner.build_plan("Hi", est_simple)
     assert [n.id for n in g_simple.nodes] == ["generate_small", "confidence_check", "escalate"]
 
-    # 2. Policy + Math medium query: parallel retrieve + calculate fan-in -> small -> verify -> confidence_check -> escalate
+    # 2. Policy + Math medium query: retrieve -> calculate -> small -> verify -> confidence_check -> escalate
     est_combo = QueryEstimate("medium", "medium", True, True, "Fee calculation")
     g_combo = planner.build_plan("Calculate hostel late fee for 4 days", est_combo)
     ids = [n.id for n in g_combo.nodes]
     assert ids == ["retrieve", "calculate", "generate_small", "verify", "confidence_check", "escalate"]
+    calc_node = g_combo.get_node("calculate")
+    assert calc_node is not None
+    assert calc_node.depends_on == ["retrieve"]
+    assert any(e.source == "retrieve" and e.target == "calculate" for e in g_combo.edges)
     gen_node = g_combo.get_node("generate_small")
     assert gen_node is not None
     assert gen_node.depends_on == ["retrieve", "calculate"]

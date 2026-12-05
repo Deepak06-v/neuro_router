@@ -26,10 +26,11 @@ class QueryEstimate:
     needs_retrieval: bool
     needs_calculator: bool
     reason: str
-    source: str = "llm"  # "llm" or "rule_fallback"
+    source: str = "llm"  # "llm", "rule_clear", or "rule_fallback"
     estimator_tokens: int = 0
     estimator_latency_ms: float = 0.0
     estimator_cost_usd: float = 0.0
+    estimator_retry_wait_ms: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -116,6 +117,7 @@ class StepTrace:
     cost_usd: float = 0.0
     output_summary: str = ""
     error: str | None = None
+    retry_wait_ms: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -144,6 +146,7 @@ class ExecutionResult:
     budget_stop_reason: str | None = None
     adaptation_hint: dict[str, Any] = field(default_factory=dict)
     error: str | None = None
+    total_retry_wait_ms: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -157,6 +160,7 @@ class ExecutionResult:
             "total_prompt_tokens": self.total_prompt_tokens,
             "total_completion_tokens": self.total_completion_tokens,
             "total_latency_ms": self.total_latency_ms,
+            "total_retry_wait_ms": self.total_retry_wait_ms,
             "total_cost_usd": self.total_cost_usd,
             "confidence": self.confidence,
             "confidence_breakdown": self.confidence_breakdown,

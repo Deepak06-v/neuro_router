@@ -65,6 +65,7 @@ def test_retriever_finds_relevant_sample_policies_and_rejects_irrelevant():
 def test_safe_eval_expr_arithmetic():
     assert safe_eval_expr("25 * 6") == 150.0
     assert safe_eval_expr("(9 - 5) * 25") == 100.0
+    assert safe_eval_expr("(0.75 * 70 - 42) / (1 - 0.75)") == 42.0
     assert safe_eval_expr("(4 * 4.0 + 3 * 3.0) / 7") == pytest.approx(3.571429)
     assert safe_eval_expr("-10 + 3 ** 2") == -1.0
 
@@ -177,6 +178,37 @@ def test_confidence_combines_verifier_retrieval_and_numeric_agreement():
     assert report.independent_agrees is False
 
 
+def test_verifier_skips_llm_for_low_risk_passing_deterministic_checks():
+    from src.verifier import AnswerVerifier
+
+    stub = _QueuedStubLLM([])
+    report = AnswerVerifier(stub).verify(
+        "What are library hours on Saturday?",
+        "Per Library Services Policy, Saturday hours are 9:00 AM to 6:00 PM.",
+        retrieval_docs=[
+            {"title": "Library Services Policy", "text": "Saturday: 9:00 AM to 6:00 PM."}
+        ],
+        retrieval_score=0.62,
+        needs_retrieval=True,
+        risk="low",
+    )
+    assert report.supported is True
+    assert report.verifier_model == "deterministic_checks"
+    assert len(stub.calls) == 0
+
+
+def test_choose_staff_office_matches_whole_words():
+    from src.escalation import _choose_staff_office
+
+    pool_query = "What are the lifeguard hours and lap lane booking rules for the campus Olympic swimming pool?"
+    office = _choose_staff_office(pool_query)
+    assert "helpdesk@sample-campus.edu" in office
+    assert "library-desk" not in office
+
+    lib_office = _choose_staff_office("How many books can I borrow from the library?")
+    assert "library-desk@sample-campus.edu" in lib_office
+
+
 # --- 4. Escalation & Staff Referral Tests ---
 
 def test_pipeline_escalates_from_small_to_large_and_resolves():
@@ -215,7 +247,7 @@ def test_pipeline_escalates_from_small_to_large_and_resolves():
             }), tier="large"),
         ]
     )
-    pipeline = NeuroRoutePipeline(llm_client=stub)
+    pipeline = NeuroRoutePipeline(llm_client=stub, estimator_mode="llm")
     res = pipeline.run("When is the library open on weekends?")
 
     assert res.escalated is True
@@ -255,12 +287,14 @@ def test_pipeline_refers_to_staff_when_still_unsupported_after_escalation():
             }), tier="large"),
         ]
     )
-    pipeline = NeuroRoutePipeline(llm_client=stub)
+    pipeline = NeuroRoutePipeline(llm_client=stub, estimator_mode="llm")
     res = pipeline.run("What is the fee for campus helicopter parking?")
 
     assert res.escalated is True
     assert res.referred_to_staff is True
     assert "sample-campus.edu" in res.answer
+    assert "No helicopter policy exists" not in res.answer
+    assert "sample campus policy documents do not cover" in res.answer
 
 
 def test_escalation_respects_budget_cap():
@@ -285,7 +319,7 @@ def test_escalation_respects_budget_cap():
         ]
     )
     # max_steps=4 allows retrieve(1), generate_small(2), verify(3), confidence_check(4), then escalate hits max_steps!
-    pipeline = NeuroRoutePipeline(llm_client=stub, budget=BudgetConfig(max_steps=4))
+    pipeline = NeuroRoutePipeline(llm_client=stub, budget=BudgetConfig(max_steps=4), estimator_mode="llm")
     res = pipeline.run("What are library hours?")
 
     assert res.budget_exhausted is True

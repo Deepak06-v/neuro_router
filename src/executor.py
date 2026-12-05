@@ -16,7 +16,7 @@ HELPDESK_SYSTEM_PROMPT = """You are NeuroRoute, a helpful college student helpde
 Follow these rules strictly:
 1. Be concise, accurate, and student-friendly.
 2. If policy excerpts are provided in the context, base your answer strictly on those excerpts and cite the policy title.
-3. If a calculator result is provided in the context, use that exact computed number.
+3. If a Verified calculator output is provided in the context, treat its computed result as authoritative arithmetic truth: present that exact number as your final answer and NEVER contradict, second-guess, or recompute a different number.
 4. If policy context is missing or insufficient for a specific campus rule, clearly state what you do not have instead of inventing campus rules or deadlines.
 """
 
@@ -93,6 +93,7 @@ class GraphExecutor:
         total_completion_tokens = 0
         total_tokens = estimate.estimator_tokens
         total_cost_usd = estimate.estimator_cost_usd
+        total_retry_wait_ms = estimate.estimator_retry_wait_ms
 
         context: dict[str, Any] = {
             "query": graph.query,
@@ -185,10 +186,14 @@ class GraphExecutor:
             total_completion_tokens += trace.completion_tokens
             total_tokens += trace.total_tokens
             total_cost_usd = round(total_cost_usd + trace.cost_usd, 8)
+            total_retry_wait_ms = round(total_retry_wait_ms + trace.retry_wait_ms, 2)
             context["total_cost_usd"] = total_cost_usd
 
+        # Exclude retry backoff wait time from active model/pipeline execution latency.
+        exec_wall_ms = (time.perf_counter() - start_wall) * 1000.0
+        exec_retry_ms = max(0.0, total_retry_wait_ms - estimate.estimator_retry_wait_ms)
         total_latency_ms = round(
-            estimate.estimator_latency_ms + (time.perf_counter() - start_wall) * 1000.0,
+            estimate.estimator_latency_ms + max(0.0, exec_wall_ms - exec_retry_ms),
             2,
         )
 
@@ -223,6 +228,7 @@ class GraphExecutor:
             total_prompt_tokens=total_prompt_tokens,
             total_completion_tokens=total_completion_tokens,
             total_latency_ms=total_latency_ms,
+            total_retry_wait_ms=total_retry_wait_ms,
             total_cost_usd=total_cost_usd,
             confidence=context.get("confidence"),
             confidence_breakdown=context.get("confidence_breakdown", {}),
@@ -249,6 +255,7 @@ class GraphExecutor:
                     status="completed",
                     component=resp.model_id,
                     latency_ms=resp.latency_ms,
+                    retry_wait_ms=resp.retry_wait_ms,
                     prompt_tokens=resp.prompt_tokens,
                     completion_tokens=resp.completion_tokens,
                     total_tokens=resp.total_tokens,
@@ -262,6 +269,7 @@ class GraphExecutor:
                 status="failed",
                 component=resp.model_id,
                 latency_ms=resp.latency_ms,
+                retry_wait_ms=resp.retry_wait_ms,
                 error=resp.error,
                 output_summary=f"LLM error: {resp.error_type}",
             )
@@ -278,6 +286,7 @@ class GraphExecutor:
                     status="completed",
                     component=str(out.get("component", node.kind)),
                     latency_ms=elapsed_ms,
+                    retry_wait_ms=float(out.get("retry_wait_ms", 0.0)),
                     prompt_tokens=int(out.get("prompt_tokens", 0)),
                     completion_tokens=int(out.get("completion_tokens", 0)),
                     total_tokens=int(out.get("total_tokens", 0)),

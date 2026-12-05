@@ -115,7 +115,7 @@ def test_chat_retries_on_rate_limit_then_succeeds():
             _make_fake_completion("Recovered after retry.", prompt_tokens=50, completion_tokens=10),
         ]
     )
-    client = GroqLLMClient(client=fake_sdk, max_retries=3, retry_base_delay=0.0)
+    client = GroqLLMClient(client=fake_sdk, max_retries=3, retry_base_delay=0.05)
 
     resp = client.chat("large", [{"role": "user", "content": "Test retry"}])
 
@@ -123,6 +123,8 @@ def test_chat_retries_on_rate_limit_then_succeeds():
     assert resp.text == "Recovered after retry."
     assert resp.attempts == 2
     assert resp.model_id == "openai/gpt-oss-120b"
+    assert resp.retry_wait_ms >= 40.0
+    assert resp.latency_ms < resp.retry_wait_ms
 
 
 def test_chat_stops_immediately_on_non_retryable_error():

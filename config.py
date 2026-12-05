@@ -27,6 +27,18 @@ def get_groq_api_key() -> str:
     return os.getenv("GROQ_API_KEY", "").strip()
 
 
+def is_public_deployment() -> bool:
+    """Return True when running in a public/hosted deployment environment."""
+    flag = os.getenv("NEUROROUTE_PUBLIC_DEPLOYMENT", "").strip().lower()
+    if flag in {"1", "true", "yes"}:
+        return True
+    if flag in {"0", "false", "no"}:
+        return False
+    if os.getenv("STREAMLIT_SHARING_MODE") or os.getenv("IS_STREAMLIT_CLOUD"):
+        return True
+    return "/mount/src/" in BASE_DIR.as_posix()
+
+
 @dataclass(frozen=True)
 class ModelConfig:
     """Configuration and pricing metadata for a single Groq LLM."""

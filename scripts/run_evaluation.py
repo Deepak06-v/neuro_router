@@ -30,8 +30,8 @@ def main() -> int:
         )
 
     payload = run_evaluation(
-        inter_query_delay_s=1.2,
-        rate_limit_cooldown_s=15.0,
+        inter_query_delay_s=2.5,
+        rate_limit_cooldown_s=20.0,
         progress_callback=_on_progress,
     )
     print("\n=== BENCHMARK SUMMARY ===")

@@ -33,7 +33,25 @@ Rules:
 - If the draft honestly admits missing campus info, still keep "missing_info": true so the router can escalate or refer to staff.
 """
 
-_WORD_RE = re.compile(r"[a-z0-9]{3,}")
+_WORD_RE = re.compile(r"[a-z0-9]{2,}|\d+")
+_UNCERTAINTY_PHRASES = (
+    "do not have",
+    "don't have",
+    "not covered",
+    "cannot confirm",
+    "no policy",
+    "not mentioned",
+    "cannot provide",
+    "can't provide",
+    "unable to verify",
+    "no information",
+    "outside the",
+    "maybe",
+    "probably",
+    "not sure",
+    "i think",
+    "might be",
+)
 
 
 @dataclass
@@ -50,6 +68,7 @@ class VerificationReport:
     total_tokens: int = 0
     cost_usd: float = 0.0
     latency_ms: float = 0.0
+    retry_wait_ms: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -82,7 +101,8 @@ def _deterministic_agreement(
             doc_words.update(_WORD_RE.findall(doc.get("text", "").lower()))
         draft_words = set(_WORD_RE.findall(draft_answer.lower()))
         if draft_words and doc_words:
-            overlap = len(draft_words & doc_words) / max(1, min(len(draft_words), 25))
+            denom = max(1, min(len(draft_words), len(doc_words), 20))
+            overlap = len(draft_words & doc_words) / denom
             signals.append(min(1.0, overlap * 1.4))
 
     if not signals:
@@ -90,8 +110,48 @@ def _deterministic_agreement(
     return round(sum(signals) / len(signals), 4)
 
 
+def _passes_low_risk_deterministic_checks(
+    draft_answer: str,
+    *,
+    needs_retrieval: bool,
+    retrieval_docs: list[dict[str, Any]],
+    retrieval_score: float,
+    calc_value: float | None,
+) -> tuple[bool, float]:
+    """Return (passed, support_score) for low-risk answers without calling LLM verifier."""
+    norm = (
+        draft_answer.lower()
+        .replace("\u2019", "'")
+        .replace("\u2018", "'")
+        .strip()
+    )
+    if len(norm) < 20 or len(norm.split()) < 4:
+        return False, 0.0
+    if any(p in norm for p in _UNCERTAINTY_PHRASES):
+        return False, 0.0
+
+    det_agree = _deterministic_agreement(draft_answer, retrieval_docs, calc_value)
+
+    if calc_value is not None:
+        # Numeric check must match calculated AST value
+        if det_agree is None or det_agree < 0.65:
+            return False, 0.0
+
+    if needs_retrieval:
+        if not retrieval_docs or retrieval_score < 0.25:
+            return False, 0.0
+        if det_agree is None or det_agree < 0.45:
+            return False, 0.0
+
+    if not needs_retrieval and calc_value is None:
+        return True, 0.85
+
+    score = round(min(1.0, max(0.75, det_agree if det_agree is not None else 0.80)), 4)
+    return True, score
+
+
 class AnswerVerifier:
-    """Verifies draft answers using an independent LLM pass plus deterministic checks."""
+    """Verifies draft answers using deterministic checks first and LLM verifier when needed."""
 
     def __init__(self, llm_client: GroqLLMClient) -> None:
         self.llm_client = llm_client
@@ -102,8 +162,12 @@ class AnswerVerifier:
         draft_answer: str,
         *,
         retrieval_docs: list[dict[str, Any]] | None = None,
+        retrieval_score: float = 0.0,
+        needs_retrieval: bool = False,
         calc_result: str | None = None,
+        calc_value: float | None = None,
         risk: str = "low",
+        skip_llm_if_low_risk_passes: bool = True,
     ) -> VerificationReport:
         docs = retrieval_docs or []
         verifier_tier = "large" if risk == "high" else "small"
@@ -118,6 +182,25 @@ class AnswerVerifier:
                 reason="No draft answer was produced.",
                 verifier_model=verifier_tier,
             )
+
+        if risk == "low" and skip_llm_if_low_risk_passes:
+            passed, det_score = _passes_low_risk_deterministic_checks(
+                draft_answer,
+                needs_retrieval=needs_retrieval,
+                retrieval_docs=docs,
+                retrieval_score=retrieval_score,
+                calc_value=calc_value,
+            )
+            if passed:
+                return VerificationReport(
+                    supported=True,
+                    support_score=det_score,
+                    independent_agrees=True,
+                    missing_info=False,
+                    contradictions=[],
+                    reason="Passed deterministic low-risk grounding checks; LLM verifier skipped.",
+                    verifier_model="deterministic_checks",
+                )
 
         sections = [f"STUDENT QUESTION:\n{query}"]
         if docs:
@@ -160,6 +243,7 @@ class AnswerVerifier:
                 total_tokens=resp.total_tokens,
                 cost_usd=resp.cost_usd,
                 latency_ms=resp.latency_ms,
+                retry_wait_ms=resp.retry_wait_ms,
             )
 
         try:
@@ -181,6 +265,7 @@ class AnswerVerifier:
                 total_tokens=resp.total_tokens,
                 cost_usd=resp.cost_usd,
                 latency_ms=resp.latency_ms,
+                retry_wait_ms=resp.retry_wait_ms,
             )
         except Exception as exc:  # noqa: BLE001
             return VerificationReport(
@@ -196,6 +281,7 @@ class AnswerVerifier:
                 total_tokens=resp.total_tokens,
                 cost_usd=resp.cost_usd,
                 latency_ms=resp.latency_ms,
+                retry_wait_ms=resp.retry_wait_ms,
             )
 
 
@@ -287,12 +373,16 @@ def make_verify_handler(verifier: AnswerVerifier):
     """Create a GraphExecutor tool handler for the 'verify' node."""
 
     def _handle(context: dict[str, Any]) -> dict[str, Any]:
+        est = context["estimate"]
         report = verifier.verify(
             context["query"],
             context.get("draft_answer", ""),
             retrieval_docs=context.get("retrieval_docs"),
+            retrieval_score=float(context.get("retrieval_score") or 0.0),
+            needs_retrieval=bool(est.needs_retrieval),
             calc_result=context.get("calc_result"),
-            risk=context["estimate"].risk,
+            calc_value=context.get("calc_value"),
+            risk=est.risk,
         )
         context["verification"] = report.to_dict()
         return {
@@ -302,6 +392,7 @@ def make_verify_handler(verifier: AnswerVerifier):
             "total_tokens": report.total_tokens,
             "cost_usd": report.cost_usd,
             "latency_ms": report.latency_ms,
+            "retry_wait_ms": report.retry_wait_ms,
             "summary": (
                 f"supported={report.supported}, score={report.support_score:.2f}, "
                 f"missing_info={report.missing_info}"

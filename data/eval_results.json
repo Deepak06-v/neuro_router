@@ -2,76 +2,80 @@
   "summary": {
     "total_queries": 40,
     "neuroroute": {
-      "accuracy": 1.0,
-      "correct": 40,
-      "avg_latency_ms": 6684.92,
-      "median_latency_ms": 6132.13,
-      "total_cost_usd": 0.01928,
-      "avg_cost_usd": 0.000482,
-      "total_tokens": 83281,
-      "avg_tokens": 2082.0,
+      "accuracy": 0.975,
+      "correct": 39,
+      "avg_latency_ms": 1410.44,
+      "median_latency_ms": 1153.85,
+      "avg_retry_wait_ms": 1618.45,
+      "total_retry_wait_ms": 64738.05,
+      "total_cost_usd": 0.017865,
+      "avg_cost_usd": 0.000447,
+      "total_tokens": 66692,
+      "avg_tokens": 1667.3,
       "escalation_rate": 0.2,
-      "staff_referral_rate": 0.15,
+      "staff_referral_rate": 0.175,
       "error_count": 0
     },
     "always_large": {
       "accuracy": 1.0,
       "correct": 40,
-      "avg_latency_ms": 937.17,
-      "median_latency_ms": 888.51,
-      "total_cost_usd": 0.013304,
-      "avg_cost_usd": 0.000333,
-      "total_tokens": 29960,
-      "avg_tokens": 749.0,
+      "avg_latency_ms": 926.44,
+      "median_latency_ms": 813.45,
+      "avg_retry_wait_ms": 499.43,
+      "total_retry_wait_ms": 19977.34,
+      "total_cost_usd": 0.013793,
+      "avg_cost_usd": 0.000345,
+      "total_tokens": 31832,
+      "avg_tokens": 795.8,
       "error_count": 0
     },
-    "cost_savings_pct": -44.92,
-    "latency_change_pct": -613.31,
+    "cost_savings_pct": -29.52,
+    "latency_change_pct": -52.24,
     "by_category": {
       "simple_general": {
         "count": 6,
-        "neuroroute_accuracy": 1.0,
+        "neuroroute_accuracy": 0.8333,
         "always_large_accuracy": 1.0,
-        "neuroroute_avg_latency_ms": 1115.08,
-        "always_large_avg_latency_ms": 1323.9,
-        "neuroroute_cost_usd": 0.001011,
-        "always_large_cost_usd": 0.002755
+        "neuroroute_avg_latency_ms": 1386.48,
+        "always_large_avg_latency_ms": 1479.81,
+        "neuroroute_cost_usd": 0.002025,
+        "always_large_cost_usd": 0.002827
       },
       "policy_lookup": {
         "count": 14,
         "neuroroute_accuracy": 1.0,
         "always_large_accuracy": 1.0,
-        "neuroroute_avg_latency_ms": 6063.95,
-        "always_large_avg_latency_ms": 832.13,
-        "neuroroute_cost_usd": 0.005395,
-        "always_large_cost_usd": 0.004014
+        "neuroroute_avg_latency_ms": 683.94,
+        "always_large_avg_latency_ms": 717.92,
+        "neuroroute_cost_usd": 0.002712,
+        "always_large_cost_usd": 0.004026
       },
       "policy_calculation": {
         "count": 9,
         "neuroroute_accuracy": 1.0,
         "always_large_accuracy": 1.0,
-        "neuroroute_avg_latency_ms": 11207.69,
-        "always_large_avg_latency_ms": 931.85,
-        "neuroroute_cost_usd": 0.005483,
-        "always_large_cost_usd": 0.003245
+        "neuroroute_avg_latency_ms": 1518.47,
+        "always_large_avg_latency_ms": 937.96,
+        "neuroroute_cost_usd": 0.004017,
+        "always_large_cost_usd": 0.003234
       },
       "high_risk_appeal": {
         "count": 5,
         "neuroroute_accuracy": 1.0,
         "always_large_accuracy": 1.0,
-        "neuroroute_avg_latency_ms": 8693.19,
-        "always_large_avg_latency_ms": 957.75,
-        "neuroroute_cost_usd": 0.002049,
-        "always_large_cost_usd": 0.001742
+        "neuroroute_avg_latency_ms": 1709.9,
+        "always_large_avg_latency_ms": 877.46,
+        "neuroroute_cost_usd": 0.003454,
+        "always_large_cost_usd": 0.001827
       },
       "out_of_scope": {
         "count": 6,
         "neuroroute_accuracy": 1.0,
         "always_large_accuracy": 1.0,
-        "neuroroute_avg_latency_ms": 5245.99,
-        "always_large_avg_latency_ms": 786.36,
-        "neuroroute_cost_usd": 0.005343,
-        "always_large_cost_usd": 0.001548
+        "neuroroute_avg_latency_ms": 2717.98,
+        "always_large_avg_latency_ms": 883.14,
+        "neuroroute_cost_usd": 0.005657,
+        "always_large_cost_usd": 0.001879
       }
     }
   },
@@ -82,7 +86,7 @@
       "query": "Hello! How can this student helpdesk assist me?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "Hi! I\u2019m NeuroRoute, your student helpdesk assistant. I can help you with:\n\n- Course registration and schedule questions  \n- Academic policies and deadlines  \n- Campus resources (libraries, labs, counseling)  \n- Technical support for university systems  \n- General information about campus life  \n\nJust let me know what you need help with!",
+        "answer": "Hi! I\u2019m NeuroRoute, your college helpdesk assistant. I can help with course info, registration, deadlines, campus resources, and more. Just let me know what you need!",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -90,21 +94,23 @@
           "generate_small",
           "confidence_check"
         ],
-        "confidence": 0.8687,
+        "confidence": 0.8,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 661,
-        "latency_ms": 1521.9,
-        "cost_usd": 0.00013935,
+        "tokens": 272,
+        "latency_ms": 1740.18,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 5.669e-05,
         "error": null
       },
       "always_large": {
-        "answer": "Hi there!\u202fThe General Student Helpdesk is here to help you with a wide range of campus\u2011related questions and issues, such as:\n\n* **Tech or account problems** (e.g., email, Wi\u2011Fi, learning platforms)  \n* **Administrative requests** (e.g., class registration help, transcript info)  \n* **Guidance on campus services** (e.g., where to find counseling, shuttle schedules, ID\u2011card replacement)  \n\n**How to reach us**\n\n| Method | Details |\n|--------|---------|\n| **In\u2011person** | Student Union, Room\u202f104 |\n| **Phone** | 911 (for emergencies) or the campus safety line\u202f+1\u2011555\u20110199 |\n| **Email** | helpdesk@sample-campus.edu |\n| **Hours** | Monday\u2013Friday,\u202f9:00\u202fAM\u202f\u2013\u202f5:00\u202fPM |\n\nIf you need immediate health or safety assistance, you can also contact the Student Counseling & Wellness Center (Mon\u2013Fri\u202f8:30\u202fAM\u202f\u2013\u202f5:30\u202fPM,\u202fwellness@sample-campus.edu) or call the 24/7 Campus Safety line.\n\nFor ID\u2011card issues (e.g., a replacement), the Campus Shuttle/ID Card Office is in Student Union Room\u202f108; the replacement fee is **$20.00**.\n\nFeel free to let us know what you need, and we\u2019ll point you in the right direction!  \n\n*Source: \u201cStudent Conduct, Appeals, and Support Contacts\u201d policy excerpt.*",
+        "answer": "Hi there! The Student Helpdesk is here to support you with a range of campus services:\n\n- **General assistance & issue escalation** \u2013 Drop by **Student Union, Room\u202f104** (Mon\u2013Fri\u202f9\u202fAM\u20135\u202fPM) or email **helpdesk@sample-campus.edu**. We can help with everyday questions, tech problems, and direct you to the right office.  \n- **Campus Shuttle & ID Card services** \u2013 Visit **Student Union, Room\u202f108** for shuttle info or to replace a lost ID card (replacement fee: **$20.00**). Email **campus-id@sample-campus.edu** for details.  \n- **Student Counseling & Wellness** \u2013 If you need personal or mental\u2011health support, the Counseling & Wellness Center is open Mon\u2013Fri\u202f8:30\u202fAM\u20135:30\u202fPM. Reach them at **wellness@sample-campus.edu**.  \n- **Emergency situations** \u2013 For any urgent safety issue, call **911** or the campus safety line at **+1\u2011555\u20110199** (24/7).\n\nFeel free to let us know what you need, and we\u2019ll point you to the right resource!",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 816,
-        "latency_ms": 1392.5,
-        "cost_usd": 0.00043876,
+        "tokens": 738,
+        "latency_ms": 1280.04,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00037312,
         "error": null
       }
     },
@@ -122,21 +128,23 @@
           "generate_small",
           "confidence_check"
         ],
-        "confidence": 0.8687,
+        "confidence": 0.8,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 601,
-        "latency_ms": 1097.39,
-        "cost_usd": 0.00011927,
+        "tokens": 237,
+        "latency_ms": 398.33,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 4.485e-05,
         "error": null
       },
       "always_large": {
-        "answer": "You\u2019re welcome! Have a great day!",
+        "answer": "You\u2019re welcome! Have a great day too. \ud83d\ude0a",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 374,
-        "latency_ms": 452.67,
-        "cost_usd": 0.00014926,
+        "tokens": 590,
+        "latency_ms": 1320.8,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.0002251,
         "error": null
       }
     },
@@ -146,135 +154,7 @@
       "query": "What is the difference between a semester GPA and a cumulative GPA in general?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "A **semester GPA** is the average of the grades you earned during a single academic term (e.g., Fall\u202f2025). It reflects only the courses taken in that term.\n\nA **cumulative GPA** is the average of all grades you\u2019ve earned across every term you\u2019ve attended, from your first semester to the present. It shows your overall academic performance over time.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "path_taken": [
-          "estimator",
-          "generate_small",
-          "confidence_check"
-        ],
-        "confidence": 0.8687,
-        "escalated": false,
-        "referred_to_staff": false,
-        "tokens": 682,
-        "latency_ms": 936.48,
-        "cost_usd": 0.00014539,
-        "error": null
-      },
-      "always_large": {
-        "answer": "**Semester GPA vs. Cumulative GPA**\n\n| Aspect | Semester GPA | Cumulative GPA (CGPA) |\n|--------|--------------|-----------------------|\n| **What it measures** | Your average grade\u2011point performance **only for the current semester** (or any single term you choose). | Your overall average **across all semesters you\u2019ve completed** (all courses taken to date). |\n| **How it\u2019s calculated** | Uses the same GPA formula \u2013\u202f`sum(grade_point\u202f\u00d7\u202fcourse_credits) \u00f7 sum(course_credits)` \u2013 but the sum includes **only the courses taken this semester**. | Uses the identical formula, but the sum includes **every graded course you\u2019ve ever taken** (all semesters combined). |\n| **Why it matters** | Determines eligibility for term\u2011specific honors (e.g., Dean\u2019s Honors List requires a semester GPA\u202f\u2265\u202f3.75) and can trigger academic probation if it falls below 2.00 for that term. | Used for longer\u2011term criteria such as merit\u2011scholarship eligibility (e.g., Presidential Merit Scholarship requires a CGPA\u202f\u2265\u202f3.50) and overall academic standing. |\n| **Typical impact** | A strong semester GPA can boost your CGPA, but a single low semester GPA won\u2019t erase past high grades. | A low semester GPA will pull down your CGPA, affecting scholarship renewal, probation status, and graduation eligibility. |\n\n**Key take\u2011aways**\n\n- Both GPAs are calculated with the same **grade\u2011point\u2011times\u2011credits** formula (see \u201cGrading Scale & GPA Formula\u201d in the policy)\u30103\u3011.  \n- **Semester GPA** reflects short\u2011term performance; **Cumulative GPA** reflects your entire academic record (see \u201cMerit Scholarship Eligibility & Renewal\u201d for CGPA usage)\u30101\u3011.  \n\nSo, think of semester GPA as a snapshot of one term, and cumulative GPA as the running average of all your snapshots combined.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "tokens": 1190,
-        "latency_ms": 1608.18,
-        "cost_usd": 0.00060094,
-        "error": null
-      }
-    },
-    {
-      "id": "Q04",
-      "category": "simple_general",
-      "query": "How should I prepare a formal email when contacting a professor about a missed class?",
-      "expect_referral": false,
-      "neuroroute": {
-        "answer": "**How to write a formal email to a professor about a missed class**\n\n| Step | What to include | Why it matters |\n|------|-----------------|----------------|\n| 1. Subject line | \u201cAbsence from [Course] \u2013 [Date]\u201d | Quickly tells the professor what the email is about. |\n| 2. Greeting | \u201cDear Professor\u202f[Last Name],\u201d | Shows respect and follows academic etiquette. |\n| 3. Identify yourself | \u201cI\u2019m [Your Full Name], a student in your [Course Title] (section\u202f[Section]).\u201d | Lets the professor know who you are and which class you\u2019re referring to. |\n| 4. State the absence | \u201cI was unable to attend the class on [date] because of [brief reason: illness, family emergency, etc.].\u201d | Provides context without oversharing. |\n| 5. Ask for help | \u201cCould you please let me know what I missed and any assignments I need to catch up on?\u201d | Shows initiative and responsibility. |\n| 6. Offer a solution | \u201cI will review the lecture notes and can meet during office hours if you think that would help.\u201d | Demonstrates willingness to make up the work. |\n| 7. Closing | \u201cThank you for your understanding. I appreciate your help.\u201d | Polite and professional. |\n| 8. Sign\u2011off | \u201cSincerely, <br> [Your Full Name] <br> [Student ID] <br> [Program/Year]\u201d | Completes the formal tone. |\n\n**Example**\n\n```\nSubject: Absence from CS 101 \u2013 March 12\n\nDear Professor Smith,\n\nI\u2019m Jane Doe, a sophomore in CS 101 (section 2). I was unable to attend class on March 12 due to a medical appointment. Could you please let me know what was covered and any assignments I need to complete? I will review the lecture notes and can meet during your office hours if that would be helpful.\n\nThank you for your understanding. I appreciate your help.\n\nSincerely,\nJane Doe\nStudent ID: 12345678\nComputer Science, Sophomore\n```\n\nKeep the email short (3\u20134 short paragraphs), use proper grammar, and avoid slang. This format shows respect, responsibility, and a willingness to catch up.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "path_taken": [
-          "estimator",
-          "generate_small",
-          "confidence_check"
-        ],
-        "confidence": 0.8687,
-        "escalated": false,
-        "referred_to_staff": false,
-        "tokens": 1093,
-        "latency_ms": 1454.71,
-        "cost_usd": 0.00029297,
-        "error": null
-      },
-      "always_large": {
-        "answer": "**How to write a concise, professional email to a professor about a missed class**\n\n| Step | What to include | Why it matters |\n|------|----------------|----------------|\n| **1. Subject line** | *\u201cMissed class on\u202f[Date] \u2013 Request for notes/clarification\u201d* | Lets the professor see the purpose instantly. |\n| **2. Greeting** | *\u201cDear Professor\u202f[Last Name],\u201d* | Shows respect and follows academic etiquette. |\n| **3. Brief context** | One sentence: *\u201cI was unable to attend class on\u202f[date] because\u202f[reason \u2013 e.g., a medical appointment].\u201d* | Gives the professor the essential information without a long story. |\n| **4. Acknowledge responsibility** | *\u201cI understand I missed the material covered and any in\u2011class activities.\u201d* | Demonstrates accountability. |\n| **5. Request specific help** | \u2022 Ask for the lecture slides or notes.<br>\u2022 Ask if there are any assignments or announcements you need to catch up on.<br>\u2022 Offer to meet during office hours if clarification is needed. | Makes it easy for the professor to know exactly what you need. |\n| **6. Offer documentation (if required)** | *\u201cI can provide a doctor\u2019s note if needed.\u201d* (Only if the absence is medically related and the course requires proof.) | Aligns with attendance/medical\u2011condonation policies that often ask for documentation. |\n| **7. Closing** | *\u201cThank you for your understanding. I appreciate any assistance you can provide.\u201d* | Polite end\u2011note. |\n| **8. Signature** | Your full name, class (e.g., *\u201cBIO\u202f101 \u2013 Section\u202f02\u201d*), and student ID (optional). | Helps the professor locate you quickly. |\n\n**Sample email**\n\n```\nSubject: Missed class on Oct\u202f12 \u2013 Request for notes\n\nDear Professor Martinez,\n\nI was unable to attend class on October\u202f12 because I had a medical appointment that could not be rescheduled. I understand I missed the lecture on cellular respiration and the in\u2011class quiz.\n\nCould you please share the lecture slides or let me know where I can access them? Also, is there any additional work I should complete before the next class? I can provide a doctor\u2019s note if required.\n\nThank you for your understanding.\n\nSincerely,\nAlex Kim\nBIO\u202f101 \u2013 Section\u202f02\nStudent ID: 12345678\n```\n\n---\n\n### What the policy excerpts say (and don\u2019t say)\n\nThe attendance and medical\u2011condonation excerpts you provided focus on **formal appeals, documentation deadlines, and grading consequences** (e.g., filing a Medical Exam Appeal within\u202f48\u202fhours, submitting medical certificates within\u202f7\u202fdays). They do **not** contain guidance on how to compose an email to a professor about a missed class.  \n\nBecause the policy does not specify email format, the steps above are based on common university best practices rather than a specific campus rule. If your school has a writing\u2011center guide or a student\u2011handbook section on professor communication, you can follow that for any additional requirements.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "tokens": 1274,
-        "latency_ms": 2103.62,
-        "cost_usd": 0.00069934,
-        "error": null
-      }
-    },
-    {
-      "id": "Q05",
-      "category": "simple_general",
-      "query": "What does an Incomplete (I) grade mean in university academics?",
-      "expect_referral": false,
-      "neuroroute": {
-        "answer": "An **Incomplete (I)** grade means the student did not finish all required coursework by the end of the term, but the instructor believes the work can be completed. The student must submit the remaining assignments or meet the required credit hours within a specified time (often 6\u201312 months). If the work is not completed in that period, the grade may be changed to a failing grade.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "path_taken": [
-          "estimator",
-          "generate_small",
-          "confidence_check"
-        ],
-        "confidence": 0.8687,
-        "escalated": false,
-        "referred_to_staff": false,
-        "tokens": 691,
-        "latency_ms": 847.41,
-        "cost_usd": 0.00014901,
-        "error": null
-      },
-      "always_large": {
-        "answer": "**What an \u201cIncomplete (I)\u201d means**\n\n- An **Incomplete (I)** is a temporary grade that the registrar can assign when a student is unable to finish a required assessment (most commonly a final exam) because of a serious medical emergency or hospitalization.  \n- The Incomplete signals that the course is not yet finished; you must complete the missing work (e.g., take a makeup exam) within the time frame set by the university. Once the work is done, the Incomplete is replaced with the earned letter grade.\n\n**What the sample policy says**\n\n- According to the **Attendance and Examination Policy** (section\u202f3, \u201cMissed Final Exams & Medical Appeals\u201d), if you miss a final exam for a documented medical reason you must:\n  1. Notify the Registrar and submit a **Medical Exam Appeal** within **48\u202fhours** of the missed exam date, providing hospital or doctor documentation.  \n  2. If the appeal is approved, you receive an **Incomplete (I)** grade and are required to sit for a makeup exam **within 30\u202fdays**.\n\n**What to keep in mind**\n\n- The excerpt only covers Incompletes granted through the medical\u2011appeal process. Other reasons for an Incomplete (e.g., personal emergencies, course\u2011specific arrangements) may have different timelines or requirements, but those details aren\u2019t included in the provided policy text. If you need information about non\u2011medical Incompletes, you\u2019ll need to consult the full university grading or registrar handbook.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "tokens": 999,
-        "latency_ms": 1418.62,
-        "cost_usd": 0.00050029,
-        "error": null
-      }
-    },
-    {
-      "id": "Q06",
-      "category": "simple_general",
-      "query": "Give me 3 quick time-management tips for final exam week.",
-      "expect_referral": false,
-      "neuroroute": {
-        "answer": "Here are three quick time\u2011management tips for final\u2011exam week:\n\n1. **Prioritize by weight and difficulty** \u2013 list all exams, note their credit weight and how hard you find each subject, then tackle the most demanding or highest\u2011weighted ones first.\n\n2. **Block study sessions** \u2013 schedule 45\u2011minute focused study blocks with 5\u2011minute breaks (Pomodoro). Stick to the schedule; it keeps momentum and prevents burnout.\n\n3. **Review actively, not passively** \u2013 use flashcards, practice problems, or teach the material to a friend. Active recall is faster and more effective than rereading notes.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "path_taken": [
-          "estimator",
-          "generate_small",
-          "confidence_check"
-        ],
-        "confidence": 0.8687,
-        "escalated": false,
-        "referred_to_staff": false,
-        "tokens": 735,
-        "latency_ms": 832.62,
-        "cost_usd": 0.00016523,
-        "error": null
-      },
-      "always_large": {
-        "answer": "Here are three quick time\u2011management tips to help you power through final\u2011exam week:\n\n1. **Create a mini\u2011schedule** \u2013 Break each day into 1\u2011 to 2\u2011hour study blocks for each subject, and slot in short breaks (5\u201110\u202fmin) between blocks. Seeing the exact times on a planner or digital calendar keeps you focused and prevents last\u2011minute cramming.\n\n2. **Prioritize \u201chigh\u2011impact\u201d topics** \u2013 Identify the concepts that are most heavily weighted on each exam or that you\u2019re least comfortable with. Tackle those first while your energy is highest; save easier or lower\u2011weight material for later in the session.\n\n3. **Use the library\u2019s extended hours** \u2013 During final week the library is open from **7\u202fAM to 1\u202fAM** daily. Pick a quiet time that matches your peak productivity (e.g., early morning or late night) and stick to it, so you have a consistent, distraction\u2011free study environment.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "tokens": 807,
-        "latency_ms": 967.81,
-        "cost_usd": 0.00036663,
-        "error": null
-      }
-    },
-    {
-      "id": "Q07",
-      "category": "policy_lookup",
-      "query": "When is the campus library open on Saturday and Sunday?",
-      "expect_referral": false,
-      "neuroroute": {
-        "answer": "**Library hours**\n\n- **Saturday:** 9:00\u202fAM \u2013 6:00\u202fPM  \n- **Sunday:** 11:00\u202fAM \u2013 5:00\u202fPM  \n\n*(Source: Library Services Policy \u2013 Library Hours)*",
+        "answer": "A **semester GPA** is the average of the grade points earned in the courses taken during a single academic term (e.g., Fall\u202f2024).  \nA **cumulative GPA (CGPA)** is the average of all grade points earned across every term you have completed at the institution, weighted by the credits of each course.\n\nIn short:  \n- **Semester GPA** = GPA for that term only.  \n- **Cumulative GPA** = overall GPA that includes all past semesters.  \n\nThese definitions come from the grading policy\u2019s GPA formula in the sample policy.",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -284,21 +164,168 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.842,
+        "confidence": 0.805,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 1893,
-        "latency_ms": 1833.99,
-        "cost_usd": 0.00037311,
+        "tokens": 802,
+        "latency_ms": 629.77,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00016161,
         "error": null
       },
       "always_large": {
-        "answer": "The campus library\u2019s regular weekend hours are:\n\n- **Saturday:**\u202f9:00\u202fAM\u202f\u2013\u202f6:00\u202fPM  \n- **Sunday:**\u202f11:00\u202fAM\u202f\u2013\u202f5:00\u202fPM  \n\n(From the **Library Services Policy \u2013 Library Hours**.)",
+        "answer": "**Semester GPA vs. Cumulative GPA**\n\n| Aspect | Semester GPA | Cumulative GPA (CGPA) |\n|--------|--------------|-----------------------|\n| **What it measures** | Your average grade\u2011point performance **only for the courses you took in one specific semester**. | Your overall average **across all semesters and all courses you\u2019ve completed** to date. |\n| **How it\u2019s calculated** | Same formula as any GPA ( \u03a3\u202fgrade\u2011point\u202f\u00d7\u202fcredits \u00f7 \u03a3\u202fcredits ), but the sums include **only the current semester\u2019s courses**. | Same formula, but the sums include **every course you\u2019ve earned a grade for** since you started at the university. |\n| **Why it matters** | Used for semester\u2011specific recognitions (e.g., Dean\u2019s Honors List) and can trigger short\u2011term actions like probation for that term. | Used for long\u2011term standing, scholarship eligibility (e.g., the Presidential Merit Scholarship requires CGPA\u202f\u2265\u202f3.50), and decisions about academic probation or suspension. |\n| **Typical impact** | A strong semester GPA can boost your CGPA, but a single low semester GPA won\u2019t immediately drop you below requirements if your overall record is solid. | A low CGPA reflects sustained performance issues and can affect eligibility for scholarships, financial aid, and academic standing. |\n\n*The policy excerpts (\u201cScholarships and Grading Policy\u201d) illustrate these uses: the Dean\u2019s Honors List looks at **semester GPA**, while the Presidential Merit Scholarship and academic probation thresholds reference **cumulative GPA**.*",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 688,
-        "latency_ms": 822.05,
-        "cost_usd": 0.00028062,
+        "tokens": 1104,
+        "latency_ms": 1363.56,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00052962,
+        "error": null
+      }
+    },
+    {
+      "id": "Q04",
+      "category": "simple_general",
+      "query": "How should I prepare a formal email when contacting a professor about a missed class?",
+      "expect_referral": false,
+      "neuroroute": {
+        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** Our current sample campus policy documents do not cover this specific rule, service, or exception.\n\n**Next step:** Please contact **Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)** so a staff member can verify your case directly.",
+        "correct": false,
+        "score_reason": "Missing expected variant from ['subject', 'course', 'date', 'polite', 'reason', 'explain']",
+        "path_taken": [
+          "estimator",
+          "retrieve",
+          "generate_small",
+          "verify",
+          "confidence_check",
+          "escalate"
+        ],
+        "confidence": 0.45,
+        "escalated": true,
+        "referred_to_staff": true,
+        "tokens": 4210,
+        "latency_ms": 4110.71,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00144047,
+        "error": null
+      },
+      "always_large": {
+        "answer": "**How to write a formal email to a professor about a missed class**\n\n*(The policy excerpts you provided don\u2019t include a specific campus rule for emailing professors, so the guidance below is based on general best\u2011practice conventions used at most universities.)*\n\n| Step | What to include | Why it matters |\n|------|----------------|----------------|\n| **1. Subject line** |\u202f\u201cMissed Class on\u202f[Date] \u2013 Request for Materials/Assistance\u201d | Makes the purpose clear immediately. |\n| **2. Greeting** |\u202f\u201cDear Professor\u202f[Last Name],\u201d | Shows respect and sets a professional tone. |\n| **3. Opening sentence** |\u202fState who you are (course, section, year) and the class you missed. Example: \u201cI am a sophomore in your\u202fBIO\u202f101, section\u202f3.\u201d | Helps the professor locate you quickly. |\n| **4. Explain briefly** |\u202fGive a concise reason (illness, emergency, etc.) and, if you have documentation, note that you will attach it. Example: \u201cI was unable to attend on\u202fMarch\u202f5\u202fdue to a sudden flu; I have attached a doctor\u2019s note.\u201d | Provides context without oversharing. |\n| **5. Apologize** |\u202fA short apology such as \u201cI apologize for any inconvenience this may cause.\u201d | Acknowledges responsibility. |\n| **6. Request** |\u202fSpecify what you need: lecture notes, missed assignment details, possibility of a make\u2011up quiz, etc. Example: \u201cCould you please share the lecture slides and let me know if there is any work I should complete?\u201d | Gives the professor a clear action item. |\n| **7. Offer to follow up** |\u202f\u201cI am happy to meet during office hours or discuss further if needed.\u201d | Shows willingness to take responsibility. |\n| **8. Closing** |\u202fThank the professor and sign off politely: \u201cThank you for your understanding.\u202fSincerely,\u202f[Your Full Name]\u202f[Student ID]\u202f[Phone/Email]\u201d | Ends on a courteous note and provides contact info. |\n| **9. Attachments** |\u202fAny required documentation (medical note, etc.) | Supports your explanation and may be required for any formal condonation or appeal later. |\n| **10. Proofread** |\u202fCheck spelling, grammar, and that you\u2019ve attached files before sending. | Keeps the email professional. |\n\n### Quick template\n\n```\nSubject: Missed Class on [Date] \u2013 Request for Materials\n\nDear Professor [Last Name],\n\nI am a [year] student in your [Course Name] (Section [#]). I was unable to attend class on [Date] due to [brief reason]. I apologize for any inconvenience.\n\nCould you please share the lecture notes/slide deck and let me know of any assignments or quizzes I missed? I have attached a [doctor\u2019s note/other document] for your reference.\n\nThank you for your understanding.\n\nSincerely,\n[Your Full Name]\n[Student ID]\n[Phone] | [Email]\n```\n\n**Tip:** If your department or university has a specific \u201cStudent\u2011Professor Communication\u201d guideline (often found on the registrar or academic affairs website), be sure to follow any additional requirements it lists. Since the provided policy excerpts don\u2019t cover email etiquette, you may want to check those resources or ask the Academic Office for any campus\u2011specific recommendations.",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "tokens": 1414,
+        "latency_ms": 2300.63,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00078848,
+        "error": null
+      }
+    },
+    {
+      "id": "Q05",
+      "category": "simple_general",
+      "query": "What does an Incomplete (I) grade mean in university academics?",
+      "expect_referral": false,
+      "neuroroute": {
+        "answer": "An **Incomplete (I)** grade is given when a student is unable to complete a course requirement\u2014such as a final exam\u2014within the normal timeframe.  \nAccording to the Attendance and Examination Policy (excerpt\u202f1):\n\n* If a student misses a final exam due to hospitalization or an acute medical emergency, they must notify the Registrar and submit a Medical Exam Appeal within 48\u202fhours of the missed exam date, with appropriate documentation.  \n* If the appeal is approved, the student receives an **Incomplete (I)** grade and is required to sit for a makeup exam within 30\u202fdays.  \n\nSo, an I grade means the course is not yet finished; the student must complete the remaining requirement (e.g., a makeup exam) within the specified period to have the grade finalized.",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "path_taken": [
+          "estimator",
+          "retrieve",
+          "generate_small",
+          "verify",
+          "confidence_check"
+        ],
+        "confidence": 0.7788,
+        "escalated": false,
+        "referred_to_staff": false,
+        "tokens": 759,
+        "latency_ms": 803.96,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00016361,
+        "error": null
+      },
+      "always_large": {
+        "answer": "**What an \u201cIncomplete (I)\u201d grade means**\n\nAn **Incomplete (I)** is a temporary grade that the university assigns when a student cannot finish a required exam or assignment because of a documented emergency (e.g., hospitalization). It tells you that the course isn\u2019t finished yet, but you still have a chance to complete the missing work.\n\n**Key points from the policy**  \n\n- **Why it\u2019s given:** If you miss a final exam due to a medical emergency, you must notify the Registrar and file a **Medical Exam Appeal** within **48\u202fhours** of the missed exam, attaching hospital or doctor documentation.  \n- **What happens next:** Once the appeal is approved, you receive an **Incomplete (I)** grade. You must then take a makeup exam (or finish the missing work) **within 30\u202fdays** of the original exam date.  \n- **If you don\u2019t finish in time:** The Incomplete will be converted to a regular grade (often an **F**) after the 30\u2011day window.\n\n**Citation:** *Attendance and Examination Policy \u2014 3. Missed Final Exams & Medical Appeals* (sample policy excerpt\u202f[1]).\n\nSo, an Incomplete is essentially a \u201chold\u201d on your final grade while you resolve the outstanding requirement, provided you follow the appeal and timing rules. If you have any further questions\u2014like how to submit the appeal or schedule the makeup exam\u2014feel free to ask!",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "tokens": 1039,
+        "latency_ms": 1418.62,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00051843,
+        "error": null
+      }
+    },
+    {
+      "id": "Q06",
+      "category": "simple_general",
+      "query": "Give me 3 quick time-management tips for final exam week.",
+      "expect_referral": false,
+      "neuroroute": {
+        "answer": "Here are three quick time\u2011management tips to help you stay on track during final\u2011exam week:\n\n1. **Create a master schedule** \u2013 block out study time for each subject, add buffer periods for breaks, and mark exam times. Stick to the schedule as closely as possible.  \n2. **Prioritize high\u2011yield material** \u2013 focus first on topics that carry the most weight or that you find most challenging. Use past exams, review sheets, or key lecture points.  \n3. **Use the Pomodoro technique** \u2013 study for 25 minutes, then take a 5\u2011minute break. After four cycles, take a longer break (15\u201320 minutes). This keeps your mind fresh and prevents burnout.",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "path_taken": [
+          "estimator",
+          "retrieve",
+          "generate_small",
+          "verify",
+          "confidence_check"
+        ],
+        "confidence": 0.7797,
+        "escalated": false,
+        "referred_to_staff": false,
+        "tokens": 738,
+        "latency_ms": 635.94,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00015738,
+        "error": null
+      },
+      "always_large": {
+        "answer": "Here are three quick time\u2011management tips to help you power through final\u2011exam week:\n\n1. **Create a bite\u2011size schedule** \u2013 Break each day into 1\u2011 to 2\u2011hour study blocks for a specific subject, and slot short 5\u2011minute breaks in between. Seeing exactly what you\u2019ll work on each block keeps you focused and prevents last\u2011minute cramming.\n\n2. **Prioritize \u201chigh\u2011impact\u201d tasks** \u2013 Identify the exams or assignments that carry the most weight or that you feel least prepared for, and tackle those first. Use the \u201c80/20 rule\u201d: 20\u202f% of the material often accounts for 80\u202f% of the grade, so focus on those key concepts.\n\n3. **Leverage campus resources during extended library hours** \u2013 The library is open from **7\u202fAM to 1\u202fAM** every day of final\u2011exam week. Pick a quiet time that matches your peak productivity (e.g., early morning or late night) and use the extended hours to study without distractions.",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "tokens": 858,
+        "latency_ms": 1195.18,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00039258,
+        "error": null
+      }
+    },
+    {
+      "id": "Q07",
+      "category": "policy_lookup",
+      "query": "When is the campus library open on Saturday and Sunday?",
+      "expect_referral": false,
+      "neuroroute": {
+        "answer": "The library is open on weekends as follows:\n\n- **Saturday:** 9:00\u202fAM \u2013 6:00\u202fPM  \n- **Sunday:** 11:00\u202fAM \u2013 5:00\u202fPM  \n\n(These times are from the Library Services Policy.)",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "path_taken": [
+          "estimator",
+          "retrieve",
+          "generate_small",
+          "verify",
+          "confidence_check"
+        ],
+        "confidence": 0.8248,
+        "escalated": false,
+        "referred_to_staff": false,
+        "tokens": 651,
+        "latency_ms": 551.5,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.0001253,
+        "error": null
+      },
+      "always_large": {
+        "answer": "**Campus Library Hours**\n\n- **Saturday:**\u202f9:00\u202fAM\u202f\u2013\u202f6:00\u202fPM  \n- **Sunday:**\u202f11:00\u202fAM\u202f\u2013\u202f5:00\u202fPM  \n\n*Source: Library Services Policy \u2013 \u201cLibrary Hours.\u201d*",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "tokens": 709,
+        "latency_ms": 854.48,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00028527,
         "error": null
       }
     },
@@ -318,21 +345,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.8963,
+        "confidence": 0.8349,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 1853,
-        "latency_ms": 1768.24,
-        "cost_usd": 0.00036669,
+        "tokens": 612,
+        "latency_ms": 470.14,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00011354,
         "error": null
       },
       "always_large": {
-        "answer": "Under the **Library Services Policy**, an undergraduate student may check out **up to\u202f6 books** at a time, and each loan is for **14\u202fdays**.\u202f\u3010SAMPLE POLICY DATA - FOR HACKATHON DEMO ONLY\u3011.",
+        "answer": "**Answer:** An undergraduate student may borrow **up to\u202f6 books** and keep each item for **14\u202fdays**.  \n\n*Source: Library Services Policy \u2014\u202f2. Borrowing Limits & Loan Periods.*",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 681,
-        "latency_ms": 1003.13,
-        "cost_usd": 0.00028021,
+        "tokens": 689,
+        "latency_ms": 540.68,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00027563,
         "error": null
       }
     },
@@ -352,21 +381,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.8637,
+        "confidence": 0.8497,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 1800,
-        "latency_ms": 1452.21,
-        "cost_usd": 0.0003554,
+        "tokens": 606,
+        "latency_ms": 355.53,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00011575,
         "error": null
       },
       "always_large": {
-        "answer": "**Library Services Policy \u2013 Library Hours**\n\nDuring Final Exam Week the library is open **7\u202fAM\u202f\u2013\u202f1\u202fAM every day (all 7 days)**.\u30101\u3011",
+        "answer": "During Final Exam\u202fWeek the library is open **7:00\u202fAM\u202f\u2013\u202f1:00\u202fAM every day** (all seven days).\u3010Library Services Policy\u3011",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 619,
-        "latency_ms": 626.48,
-        "cost_usd": 0.00024493,
+        "tokens": 678,
+        "latency_ms": 707.99,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00027656,
         "error": null
       }
     },
@@ -376,7 +407,7 @@
       "query": "What is the hostel main gate curfew on Friday and Saturday nights?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "The hostel main gate curfew on Friday and Saturday nights is **12:00\u202fAM (midnight)**\u30101\u3011.",
+        "answer": "The hostel main gate curfew is **12:00\u202fAM (midnight) on Friday and Saturday nights**\u30101\u3011.",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -386,21 +417,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.955,
+        "confidence": 0.8868,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 1849,
-        "latency_ms": 1478.57,
-        "cost_usd": 0.00036468,
+        "tokens": 627,
+        "latency_ms": 552.04,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00011837,
         "error": null
       },
       "always_large": {
         "answer": "The main\u2011gate curfew for the hostel on **Friday and Saturday nights is\u202f12:00\u202fAM (midnight)**\u3010SAMPLE POLICY DATA - FOR HACKATHON DEMO ONLY\u3011Hostel and Mess Policy.",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 687,
-        "latency_ms": 572.91,
-        "cost_usd": 0.00028333,
+        "tokens": 714,
+        "latency_ms": 797.29,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00029224,
         "error": null
       }
     },
@@ -410,7 +443,7 @@
       "query": "How many hours in advance must a student submit a hostel mess leave form for a rebate?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "Students must submit the hostel\u2011mess leave form **at least 24\u202fhours before departure** to qualify for a mess rebate.  \n*(Source: Hostel and Mess Policy \u2013 Mess Rebate & Room Change)*",
+        "answer": "Students must submit the hostel mess leave form **at least 24\u202fhours before departure** to qualify for a rebate. (Hostel and Mess Policy \u2013 Mess Rebate & Room Change)",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -420,21 +453,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.9632,
+        "confidence": 0.8643,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 1866,
-        "latency_ms": 1256.93,
-        "cost_usd": 0.0003765,
+        "tokens": 643,
+        "latency_ms": 655.6,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00012888,
         "error": null
       },
       "always_large": {
-        "answer": "You need to submit the mess\u2011leave form **at least\u202f24\u202fhours before you leave** to qualify for the rebate.  \n*(Hostel and Mess Policy\u202f\u2014\u202f4. Mess Rebate & Room Change)*",
+        "answer": "Students must submit the mess\u2011leave form **at least\u202f24\u202fhours before departure** to be eligible for the rebate\u202f\u3010Hostel and Mess Policy \u2014 4. Mess Rebate & Room Change\u3011.",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 658,
-        "latency_ms": 566.23,
-        "cost_usd": 0.00027224,
+        "tokens": 691,
+        "latency_ms": 683.85,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00028541,
         "error": null
       }
     },
@@ -454,21 +489,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.9953,
+        "confidence": 0.9117,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 1867,
-        "latency_ms": 1758.11,
-        "cost_usd": 0.00037192,
+        "tokens": 626,
+        "latency_ms": 532.02,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00011858,
         "error": null
       },
       "always_large": {
-        "answer": "Hostel room\u2011change requests are accepted **only in Weeks\u202f2 and\u202f3 of each semester** (via the Housing Office \u2013\u202fhostel\u2011office@sample-campus.edu)\u3010SAMPLE POLICY DATA - FOR HACKATHON DEMO ONLY\u3011.",
+        "answer": "Hostel room\u2011change requests are accepted **only during Weeks\u202f2 and\u202f3 of each semester** (through the Housing Office).\u3010Hostel and Mess Policy\u3011",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 686,
-        "latency_ms": 1348.67,
-        "cost_usd": 0.00028376,
+        "tokens": 683,
+        "latency_ms": 775.7,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00027137,
         "error": null
       }
     },
@@ -478,7 +515,7 @@
       "query": "What is the minimum mandatory attendance percentage to sit for final exams?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "The policy states that students must maintain at least **75\u202f% attendance** in each enrolled course to be eligible to sit for the end\u2011semester final examinations\u30101\u3011.",
+        "answer": "The policy states that students must maintain at least **75\u202f% attendance** in each enrolled course to sit for end\u2011semester final examinations\u30101\u3011.",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -488,21 +525,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.9386,
+        "confidence": 0.8548,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 1721,
-        "latency_ms": 1599.68,
-        "cost_usd": 0.00033988,
+        "tokens": 556,
+        "latency_ms": 596.05,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00010421,
         "error": null
       },
       "always_large": {
-        "answer": "The **Attendance and Examination Policy** states that students must maintain **at least\u202f75\u202f% attendance** in each enrolled course to be eligible to sit for the end\u2011semester final examinations. (See excerpt\u202f[1])",
+        "answer": "The **Attendance and Examination Policy** states that you must maintain **at least\u202f75\u202f% attendance** in each enrolled course to be eligible to sit for the end\u2011semester final examinations.",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 568,
-        "latency_ms": 808.38,
-        "cost_usd": 0.00022164,
+        "tokens": 612,
+        "latency_ms": 590.09,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00024262,
         "error": null
       }
     },
@@ -512,7 +551,7 @@
       "query": "What attendance range qualifies for medical condonation and what is the condonation fee per course?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "**Medical condonation**\n\n- **Attendance range that qualifies:**\u202f65\u202f%\u202fto\u202f74\u202f% (see *Attendance and Examination Policy \u2014 2. Medical Condonation*).  \n- **Condonation fee per course:**\u202f$30.00 (see same policy).  \n\nIf your attendance is below 65\u202f%, you\u2019re not eligible for condonation and would need to re\u2011register for the course.",
+        "answer": "**Medical condonation eligibility**\n\n- Students must have **65\u202f% to 74\u202f% attendance** (inclusive) to qualify for medical condonation.  \n- Attendance below 65\u202f% is not eligible; the student must re\u2011register for the course.\n\n**Condonation fee**\n\n- The processing fee is **$30.00 per course**.",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -522,21 +561,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.9698,
+        "confidence": 0.8798,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 2007,
-        "latency_ms": 10890.81,
-        "cost_usd": 0.00041092,
+        "tokens": 1556,
+        "latency_ms": 860.97,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00030689,
         "error": null
       },
       "always_large": {
-        "answer": "**Attendance range for medical condonation:**\u202f65\u202f%\u202f\u2013\u202f74\u202f% attendance  \n**Condonation fee:**\u202f$30.00 per course  \n\n*Source: \u201cAttendance and Examination Policy \u2014 2. Medical Condonation (65% to 74% Attendance)\u201d*",
+        "answer": "**Attendance range for medical condonation:**\u202f65\u202f%\u202f\u2013\u202f74\u202f% attendance.  \n**Condonation fee:**\u202f$30.00 per course.  \n\n*Source: \u201cAttendance and Examination Policy \u2014 2. Medical Condonation\u201d*",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 703,
-        "latency_ms": 846.11,
-        "cost_usd": 0.00029621,
+        "tokens": 705,
+        "latency_ms": 727.11,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00028433,
         "error": null
       }
     },
@@ -546,7 +587,7 @@
       "query": "Within how many business days can a student request answer-script grade re-evaluation and what is the fee?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "Students may request a grade re\u2011evaluation within **5 business days** of the grade being published, and the fee is **$15.00 per course** (which is refunded if the grade changes).  \n*Source: Attendance and Examination Policy \u2013 Grade Re\u2011evaluation.*",
+        "answer": "Students may request a grade re\u2011evaluation within **5 business days** of grade publication, and the fee is **$15.00 per course** (refunded if the grade changes).\u30101\u3011",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -556,21 +597,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.9943,
+        "confidence": 0.9107,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 1923,
-        "latency_ms": 11384.84,
-        "cost_usd": 0.00039018,
+        "tokens": 1468,
+        "latency_ms": 1177.28,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00028832,
         "error": null
       },
       "always_large": {
-        "answer": "A student may request an answer\u2011script re\u2011evaluation **within\u202f5 business days** after the grade is posted, and the fee is **$15.00 per course** (refunded if the grade changes).  \n\n*Source: \u201cAttendance and Examination Policy \u2014 4. Grade Re\u2011evaluation.\u201d*",
+        "answer": "**Answer\u2011script grade re\u2011evaluation**\n\n- **Time limit:**\u202fWithin **5 business days** of the grade\u2019s publication.  \n- **Fee:**\u202f**$15.00 per course** (refunded if the grade changes).\n\n*Source: \u201cAttendance and Examination Policy,\u201d Grade Re\u2011evaluation section.*",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 678,
-        "latency_ms": 797.61,
-        "cost_usd": 0.00028264,
+        "tokens": 677,
+        "latency_ms": 820.75,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00027167,
         "error": null
       }
     },
@@ -580,31 +623,34 @@
       "query": "What is the tuition refund percentage if I drop a course during Week 2, and is there an admin fee?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "**Drop in Week\u202f2**\n\n- **Refund:** 75\u202f% of the tuition for the dropped course.  \n- **Administrative fee:** $50.00 is deducted from that refund.  \n\nSo you\u2019ll receive 75\u202f% of the course fee minus a $50.00 admin fee.  \n\n*(Policy excerpt: \u201cWeek\u202f2 (Days\u202f8\u201314 of semester): 75% tuition refund minus a $50.00 administrative fee.\u201d \u2013 Tuition, Drop, and Refund Policy \u2013 1.)*",
+        "answer": "If you drop a course during **Week\u202f2** (Days\u202f8\u201314 of the semester), the policy says you receive a **75\u202f% tuition refund** but must pay a **$50.00 administrative fee**.  \n(See \u201cTuition, Drop, and Refund Policy \u2014 1\u201d.)",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
           "estimator",
           "retrieve",
+          "calculate",
           "generate_small",
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.8915,
+        "confidence": 0.8102,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 2157,
-        "latency_ms": 10607.69,
-        "cost_usd": 0.00043927,
+        "tokens": 2702,
+        "latency_ms": 1650.35,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00058227,
         "error": null
       },
       "always_large": {
-        "answer": "**Answer (based on the \u201cTuition, Drop, and Refund Policy\u201d excerpt):**  \n\n- **Refund percentage in Week\u202f2 (Days\u202f8\u201114):**\u202f75% of the tuition for the dropped course.  \n- **Administrative fee:**\u202fA **$50.00** processing fee is deducted from that refund.\n\nSo you would receive **75% of the tuition minus $50**.",
+        "answer": "**Tuition refund for a Week\u202f2 drop:**\u202f75% of the course tuition  \n**Administrative fee:**\u202f$50.00 is deducted from the refund  \n\n*Source: \u201cTuition, Drop, and Refund Policy\u201d \u2013 Course Add/Drop & Tuition Refund Schedule (Week\u202f2).*",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 750,
-        "latency_ms": 623.57,
-        "cost_usd": 0.00030868,
+        "tokens": 751,
+        "latency_ms": 806.16,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00029913,
         "error": null
       }
     },
@@ -614,7 +660,7 @@
       "query": "What happens if I drop a course after Week 3 (Day 22 onward)?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "If you drop a course after Week\u202f3 (Day\u202f22 onward), you will receive **no tuition refund** and the course will be recorded as a **W** (withdrawal) on your transcript. This is per the Tuition, Drop, and Refund Policy excerpt.",
+        "answer": "If you drop a course after Week\u202f3 (Day\u202f22 onward), you will receive **no tuition refund**. The course will be recorded as a **W** (withdrawal) on your transcript.",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -624,21 +670,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.8725,
+        "confidence": 0.86,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 2044,
-        "latency_ms": 15726.4,
-        "cost_usd": 0.00040486,
+        "tokens": 670,
+        "latency_ms": 545.39,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.0001253,
         "error": null
       },
       "always_large": {
-        "answer": "If you drop a course **after Week\u202f3 (Day\u202f22 onward)**, the policy states that you receive **no tuition refund** and the withdrawal is recorded on your transcript as a **\u201cW\u201d (withdrawal) grade**.  \n\n*Source: \u201cTuition, Drop, and Refund Policy\u201d \u2013 after Week\u202f3 (Day\u202f22 onward) clause.*",
+        "answer": "If you drop a course **after Week\u202f3 (Day\u202f22 onward)**, the policy states that you receive **no tuition refund (0\u202f%)** and the withdrawal is recorded on your transcript as a **\u201cW\u201d (withdrawal) grade**\u3010SAMPLE POLICY DATA - FOR HACKATHON DEMO ONLY: Tuition, Drop, and Refund Policy\u3011.",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 772,
-        "latency_ms": 844.74,
-        "cost_usd": 0.00031974,
+        "tokens": 779,
+        "latency_ms": 771.75,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00032129,
         "error": null
       }
     },
@@ -648,7 +696,7 @@
       "query": "What CGPA and minimum credits per semester are required to keep the Presidential Merit Scholarship?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "**Presidential Merit Scholarship requirements**\n\n- **Cumulative GPA (CGPA):** \u2265\u202f3.50  \n- **Credits per semester:** at least 15 credits  \n- **No failing grades (F)** in any course  \n\nIf your CGPA falls below 3.50, you receive one probation semester with a 25\u202f% tuition waiver while you work to restore the 3.50 threshold.  \n\n*(Policy: Scholarships and Grading Policy \u2013 Merit Scholarship Eligibility & Renewal)*",
+        "answer": "**Presidential Merit Scholarship requirements**\n\n- **Cumulative GPA (CGPA):** \u2265\u202f3.50  \n- **Credits per semester:** at least 15 credits  \n- **No failing (F) grades** in any course.\n\nThese criteria are taken from the \u201cMerit Scholarship Eligibility & Renewal\u201d section of the Scholarships and Grading Policy.",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -658,21 +706,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.9787,
+        "confidence": 0.8689,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 2073,
-        "latency_ms": 3545.32,
-        "cost_usd": 0.00041758,
+        "tokens": 1636,
+        "latency_ms": 912.65,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.0003241,
         "error": null
       },
       "always_large": {
-        "answer": "The **Presidential Merit Scholarship** (50\u202f% tuition waiver) is kept as long as you:\n\n* Maintain a cumulative GPA (CGPA) of **3.50 or higher**, and  \n* Enroll in **at least 15 credits each semester** (and have no failing\u202f\u2018F\u2019 grades).\n\n**Source:** *Scholarships and Grading Policy \u2014 2. Merit Scholarship Eligibility & Renewal* (excerpt\u202f[1]).",
+        "answer": "**Answer:**  \nTo retain the **Presidential Merit Scholarship (50\u202f% tuition waiver)** you must:\n\n- Keep a cumulative GPA (CGPA) of **3.50 or higher**, and  \n- Enroll in **at least 15 credits each semester** (with no failing\u202f\u2018F\u2019 grades).\n\n**Source:** *Scholarships and Grading Policy \u2014 2. Merit Scholarship Eligibility & Renewal* (excerpt\u202f[1]).",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 759,
-        "latency_ms": 1084.97,
-        "cost_usd": 0.00032115,
+        "tokens": 785,
+        "latency_ms": 644.52,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00032935,
         "error": null
       }
     },
@@ -682,7 +732,7 @@
       "query": "What semester GPA is needed for the Dean's Honors List?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "To qualify for the Dean\u2019s Honors List, a full\u2011time student (12\u202f+\u202fcredits) must earn a **semester GPA of at least\u202f3.75**\u30101\u3011.",
+        "answer": "The Dean\u2019s Honors List requires a **semester GPA of at least\u202f3.75** (for full\u2011time students taking 12\u202f+ credits). This is stated in the Scholarships and Grading Policy excerpt.",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -692,21 +742,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.9398,
+        "confidence": 0.8616,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 2086,
-        "latency_ms": 11112.27,
-        "cost_usd": 0.00040953,
+        "tokens": 738,
+        "latency_ms": 364.3,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00013914,
         "error": null
       },
       "always_large": {
-        "answer": "The Dean\u2019s Honors List is awarded each semester to full\u2011time students (enrolled in\u202f12\u202for more credits) who earn a **semester GPA of\u202f3.75\u202for higher**\u3010SAMPLE POLICY DATA - FOR HACKATHON DEMO ONLY\u3011.",
+        "answer": "The Dean\u2019s Honors List is awarded each semester to full\u2011time students (12\u202f+\u202fcredits) who earn a **semester GPA of\u202f3.75 or higher**\u3010SAMPLE POLICY DATA - FOR HACKATHON DEMO ONLY\u3011.",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 797,
-        "latency_ms": 888.43,
-        "cost_usd": 0.00032305,
+        "tokens": 802,
+        "latency_ms": 841.11,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00031634,
         "error": null
       }
     },
@@ -726,21 +778,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.9377,
+        "confidence": 0.8559,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 1913,
-        "latency_ms": 10480.24,
-        "cost_usd": 0.00037404,
+        "tokens": 657,
+        "latency_ms": 351.27,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00012157,
         "error": null
       },
       "always_large": {
-        "answer": "The replacement fee for a lost campus ID card is **$20.00**\u30101\u2020Student Conduct, Appeals, and Support Contacts\u3011.",
+        "answer": "The fee to replace a lost campus ID card is **$20.00**\u30101\u2020Campus Shuttle / ID Card Office\u3011.",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 726,
-        "latency_ms": 816.54,
-        "cost_usd": 0.00029582,
+        "tokens": 711,
+        "latency_ms": 489.38,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00027491,
         "error": null
       }
     },
@@ -750,32 +804,34 @@
       "query": "My hostel rent is 9 days past the due date. Including the 5-day grace period, how much late hostel fee do I owe?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "The rent is 9\u202fdays late.  \n- The first\u202f5\u202fdays after the due date are a grace period with **$0** penalty.  \n- Penalties start on the **6th day** and are **$25\u202fper day**.\n\nDays subject to the penalty:\u202f9\u202f\u2013\u202f5\u202f=\u202f4\u202fdays  \nLate fee:\u202f4\u202fdays\u202f\u00d7\u202f$25\u202f=\u202f**$100**.\n\n**You owe $100 in late hostel fees** (per the *Hostel and Mess Policy \u2014 3. Hostel Fee & Late Payment Penalty*).",
+        "answer": "You owe **$100** in late hostel fees.\n\n**How it\u2019s calculated**\n\n- The rent is due by the 5th day of the semester.  \n- A 5\u2011day grace period (days\u202f1\u20115 past due) carries no penalty.  \n- After the grace period, a late fee of **$25.00 per day** applies.  \n\nYou are 9 days past the due date, so the days that incur a fee are:\n\n\\(9 \\text{ days} - 5 \\text{ grace days} = 4 \\text{ days}\\)\n\n\\(4 \\text{ days} \\times \\$25.00 = \\$100.00\\)\n\nThis follows the hostel policy excerpt: \u201c**Late hostel fee:** $25.00 per day starting from the 6th day past the due date.\u201d",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
           "estimator",
+          "retrieve",
           "calculate",
           "generate_small",
           "verify",
-          "confidence_check",
-          "escalate"
+          "confidence_check"
         ],
-        "confidence": 0.9325,
-        "escalated": true,
+        "confidence": 0.9109,
+        "escalated": false,
         "referred_to_staff": false,
-        "tokens": 3050,
-        "latency_ms": 3493.34,
-        "cost_usd": 0.00098461,
+        "tokens": 1717,
+        "latency_ms": 1319.31,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.0003829,
         "error": null
       },
       "always_large": {
-        "answer": "The rent is 9\u202fdays late.  \n- The first 5\u202fdays are covered by the grace period (no charge).  \n- Penalty days =\u202f9\u202f\u2013\u202f5\u202f=\u202f4\u202fdays.  \n- Late hostel fee =\u202f4\u202fdays\u202f\u00d7\u202f$25\u202f/\u202fday = **$100**.\n\n**Reference:** Hostel and Mess Policy \u2014 3. Hostel Fee & Late Payment Penalty.",
+        "answer": "The rent is **9 days** past the due date.  \n- The first **5 days** are covered by the grace period (no penalty).  \n- Late days =\u202f9\u202f\u2013\u202f5\u202f=\u202f**4 days**.  \n- Late hostel fee =\u202f4\u202fdays\u202f\u00d7\u202f$25\u202f/\u202fday = **$100**.\n\n**You owe $100 in late hostel fees**\u3010Hostel and Mess Policy \u2014 3. Hostel Fee & Late Payment Penalty\u3011.",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 797,
-        "latency_ms": 1031.94,
-        "cost_usd": 0.00035611,
+        "tokens": 821,
+        "latency_ms": 1116.43,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00035985,
         "error": null
       }
     },
@@ -785,7 +841,7 @@
       "query": "I returned 2 standard library books 4 days overdue. What is my total library overdue fine?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "Your overdue fine is **$12.00**.\n\n- Each standard book is fined **$1.50 per day** (Library Services Policy \u00a73. Overdue Fines & Lost Items).  \n- You had 2 books, each 4 days late: 2\u202f\u00d7\u202f4\u202f\u00d7\u202f$1.50 = $12.00.  \n- The $12.00 is below the $20.00 threshold that would pause borrowing privileges.",
+        "answer": "Your total overdue fine is **$12.00**.\n\n*Calculation:*  \n2 books \u00d7 4 days overdue \u00d7 $1.50 per day = $12.00  \n(See Library Services Policy \u2013 3. Overdue Fines & Lost Items.)",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -796,21 +852,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.8938,
+        "confidence": 0.8309,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 2692,
-        "latency_ms": 16294.41,
-        "cost_usd": 0.00052604,
+        "tokens": 1466,
+        "latency_ms": 1044.84,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00029273,
         "error": null
       },
       "always_large": {
-        "answer": "**Answer (based on the Library Services Policy \u2014 3. Overdue Fines & Lost Items):**\n\n- Overdue fine for a standard book = **$1.50 per day** (max $30 per book).  \n- You have **2 books**, each **4 days** overdue.\n\n**Calculation**\n- Fine per book: 4\u202fdays \u00d7 $1.50 = **$6.00**  \n- Total fine for two books: 2 \u00d7 $6.00 = **$12.00**\n\n**Your total overdue fine is $12.00.**",
+        "answer": "Your overdue fine is:\n\n- $1.50\u202f\u00d7\u202f4\u202fdays\u202f=\u202f$6.00 per book  \n- 2 books \u00d7 $6.00\u202f=\u202f**$12.00 total**\n\n(According to the *Library Services Policy \u2014 3. Overdue Fines & Lost Items*.)",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 786,
-        "latency_ms": 953.61,
-        "cost_usd": 0.00034222,
+        "tokens": 782,
+        "latency_ms": 691.58,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00032912,
         "error": null
       }
     },
@@ -820,32 +878,34 @@
       "query": "I lost a library textbook that costs $60 to replace. Including the processing fee, how much will I be charged?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "You\u2019ll be charged the replacement cost **plus** the processing fee:\n\n- Replacement cost: **$60**  \n- Processing fee (per the Library Services Policy): **$25**\n\n**Total charge: $60\u202f+\u202f$25\u202f=\u202f$85**\u30101\u2020Library Services Policy \u2014 3. Overdue Fines & Lost Items\u3011",
+        "answer": "You\u2019ll be charged **$85.00** in total.  \nThe policy states that a lost or damaged item fee is \u201cthe current replacement cost of the book plus a $25.00 processing fee\u201d\u30101\u3011, and the calculator confirms the sum: 60\u202f+\u202f25\u202f=\u202f85.",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
           "estimator",
+          "retrieve",
           "calculate",
           "generate_small",
           "verify",
-          "confidence_check",
-          "escalate"
+          "confidence_check"
         ],
-        "confidence": 0.892,
-        "escalated": true,
+        "confidence": 0.7877,
+        "escalated": false,
         "referred_to_staff": false,
-        "tokens": 3076,
-        "latency_ms": 9930.55,
-        "cost_usd": 0.00097149,
+        "tokens": 1566,
+        "latency_ms": 1130.42,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00030707,
         "error": null
       },
       "always_large": {
-        "answer": "You\u2019ll be charged the replacement cost **plus** the processing fee:\n\n- Replacement cost: **$60**  \n- Processing fee (per the Library Services Policy): **$25**\n\n**Total charge: $60\u202f+\u202f$25\u202f=\u202f$85**\u3010Library Services Policy \u2014 3. Overdue Fines & Lost Items\u3011.",
+        "answer": "According to the **Library Services Policy** (section\u202f3, \u201cLost or damaged item fee\u201d), you must pay the current replacement cost **plus** a $25.00 processing fee.\n\n- Replacement cost: $60.00  \n- Processing fee: $25.00  \n\n**Total charge:** **$85.00**.",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 775,
-        "latency_ms": 796.07,
-        "cost_usd": 0.00031199,
+        "tokens": 794,
+        "latency_ms": 787.15,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00031522,
         "error": null
       }
     },
@@ -855,7 +915,7 @@
       "query": "I am going on approved hostel leave for 6 consecutive days. How much mess rebate will I receive?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "You\u2019ll receive a **$48.00** mess rebate.  \nAccording to the Hostel and Mess Policy (Mess Rebate & Room Change section), students on approved leave for **4 or more consecutive days** get **$8.00 per day**.  \n6 days \u00d7 $8.00/day = **$48.00**.",
+        "answer": "According to the hostel policy, students on approved leave for **4 or more consecutive days** receive a mess rebate of **$8.00 per day**.  \nYou are leaving for **6 days**, so the rebate is:\n\n$8.00\u202f\u00d7\u202f6\u202f=\u202f**$48.00**\u30101\u3011.",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -866,21 +926,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 1.0,
+        "confidence": 0.8814,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 2586,
-        "latency_ms": 11465.09,
-        "cost_usd": 0.00051049,
+        "tokens": 1414,
+        "latency_ms": 1275.57,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00028484,
         "error": null
       },
       "always_large": {
-        "answer": "You\u2019ll get a mess rebate of **$8.00 per day** for approved leave of\u202f4\u202f+\u202fdays.  \nFor a 6\u2011day leave:\u202f6\u202fdays\u202f\u00d7\u202f$8.00\u202f=\u202f**$48.00**.\n\n*Based on the \u201cHostel and Mess Policy \u2014 4. Mess Rebate & Room Change\u201d excerpt.*",
+        "answer": "You\u2019ll receive a mess rebate of **$8.00 per day** for each approved leave day.  \nFor a 6\u2011day leave:\u202f6\u202fdays\u202f\u00d7\u202f$8.00\u202f=\u202f**$48.00**.\n\n*Based on the \u201cHostel and Mess Policy \u2014 4. Mess Rebate & Room Change\u201d excerpt.*",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 755,
-        "latency_ms": 868.33,
-        "cost_usd": 0.00032971,
+        "tokens": 777,
+        "latency_ms": 1175.55,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00033507,
         "error": null
       }
     },
@@ -890,7 +952,7 @@
       "query": "Out of 40 classes held, I attended 28. What is my attendance percentage, and do I qualify for medical condonation?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "Your attendance percentage is **70\u202f%** (calculated as \\(28/40 \\times 100\\))\u30101\u3011.\n\nSince 70\u202f% falls within the 65\u202f%\u201374\u202f% range, you **qualify for medical condonation**\u30102\u3011.  \nYou\u2019ll need to submit a documented medical certificate to the Academic Office within 7 calendar days and pay the $30.00 condonation fee per course.",
+        "answer": "Your attendance percentage is **70\u202f%** (calculated as\u202f(28\u202f/\u202f40)\u202f\u00d7\u202f100).\n\nAccording to the Attendance and Examination Policy:\n\n- **Minimum Attendance Requirement**: 75\u202f% is needed to sit for finals.  \n- **Medical Condonation**: Students with 65\u202f% to 74\u202f% attendance may apply for condonation if they have a documented illness.  \n\nSince your attendance is 70\u202f%, you fall within the 65\u202f%\u201374\u202f% range and **qualify for medical condonation** (provided you submit the required medical certificate and fee).",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -901,21 +963,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.862,
+        "confidence": 0.7677,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 2617,
-        "latency_ms": 11328.43,
-        "cost_usd": 0.00051633,
+        "tokens": 2441,
+        "latency_ms": 1976.84,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00049952,
         "error": null
       },
       "always_large": {
-        "answer": "**Attendance calculation**\n\n- Classes attended:\u202f28  \n- Classes held:\u202f40  \n\n\\[\n\\text{Attendance\u202f%} = \\frac{28}{40}\\times100 = 70\\%\n\\]\n\n**Eligibility for medical condonation**\n\n- The \u201cAttendance and Examination Policy\u201d states that students with **65\u202f%\u202f\u2013\u202f74\u202f% attendance** may apply for condonation when the shortfall is due to a documented illness\u30102\u3011.  \n- Your 70\u202f% falls within that range, so you are **eligible** to request condonation, provided you meet the documentation and timing requirements.\n\n**What you need to do**\n\n1. **Obtain a medical certificate** (or other university\u2011approved proof of illness).  \n2. **Submit it to the Academic Office within 7 calendar days** of returning to class\u30102\u3011.  \n3. **Pay the condonation processing fee** of **$30 per course**\u30102\u3011.  \n\nIf you follow these steps, the condonation request can be processed and you\u2019ll be allowed to sit for the final exam despite being below the 75\u202f% regular attendance threshold.",
+        "answer": "**Attendance calculation**\n\n\\[\n\\text{Attendance\u202f%} = \\frac{28}{40}\\times100 = 70\\%\n\\]\n\n**Eligibility for medical condonation**\n\nAccording to the **Attendance and Examination Policy**:\n\n- Students with **65\u202f%\u202f\u2013\u202f74\u202f%** attendance may apply for condonation if the shortfall is due to documented illness or university\u2011approved representation\u30102\u3011.  \n- Your 70\u202f% attendance falls within this range, so you are **eligible** to request condonation.\n\n**What you need to do**\n\n1. Submit a medical certificate (or other approved documentation) to the Academic Office **within 7 calendar days** of returning to class.  \n2. Pay the **condonation processing fee of $30.00 per course**.  \n\n*Note:* Without condonation, the minimum attendance to sit for the final exam is **75\u202f%** (Attendance and Examination Policy\u202f\u2014\u202fMinimum Attendance Requirement)\u30101\u3011. The condonation process can allow you to sit for the exam despite being below that threshold.",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 944,
-        "latency_ms": 1129.69,
-        "cost_usd": 0.00046694,
+        "tokens": 914,
+        "latency_ms": 1280.96,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00043538,
         "error": null
       }
     },
@@ -925,32 +989,33 @@
       "query": "If a course costs $2,000 in tuition and I drop it in Week 2, what net refund will I receive after the admin fee?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "**Net refund:** $1,450\n\n**How it\u2019s calculated**  \n- Week\u202f2 refund rate: 75\u202f% of $2,000 = $1,500  \n- Administrative fee: $50  \n- Net refund = $1,500\u202f\u2013\u202f$50 = **$1,450**\u30101\u3011.",
+        "answer": "The refund would be **$1,450**.  \n(75\u202f% of $2,000 = $1,500, minus the $50 administrative fee.)",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
           "estimator",
           "retrieve",
-          "calculate",
           "generate_small",
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.8645,
+        "confidence": 0.8158,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 2762,
-        "latency_ms": 16094.27,
-        "cost_usd": 0.00053965,
+        "tokens": 1616,
+        "latency_ms": 961.75,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00031519,
         "error": null
       },
       "always_large": {
-        "answer": "The policy \u201cTuition, Drop, and Refund Policy\u201d states that for a drop in **Week\u202f2** you receive **75\u202f% of tuition** back, minus a **$50 administrative fee**.\n\n- 75\u202f% of $2,000 = $1,500  \n- $1,500 \u2013 $50 = **$1,450**\n\n**Net refund:** **$1,450** (credited to your bank account per the refund process).",
+        "answer": "**Refund calculation (based on the \u201cTuition, Drop, and Refund Policy\u201d):**  \n\n- Week\u202f2 refund rate: **75\u202f% of tuition** minus a **$50 administrative fee**.  \n- 75\u202f% of $2,000 = **$1,500**.  \n- Subtract the $50 fee: **$1,500\u202f\u2013\u202f$50 = $1,450**.\n\n**Net refund you\u2019ll receive:** **$1,450**.",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 800,
-        "latency_ms": 931.67,
-        "cost_usd": 0.00034152,
+        "tokens": 849,
+        "latency_ms": 759.36,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00036605,
         "error": null
       }
     },
@@ -960,7 +1025,7 @@
       "query": "My unpaid tuition balance is $3,000 and I am 2 full weeks late. How much is the late tuition penalty?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "The policy states that a **late tuition penalty is 2\u202f% of the unpaid balance per full week late, capped at $200** (Tuition, Drop, and Refund Policy \u2013 Late Tuition Payment Penalty).  \nWith a $3,000 balance and 2 full weeks late:\n\n- 2\u202f% \u00d7 $3,000 = $60 per week  \n- $60 \u00d7 2 weeks = **$120**\n\nSince $120 is below the $200 cap, the penalty is **$120**.",
+        "answer": "According to the Tuition, Drop, and Refund Policy (Late Tuition Payment Penalty), the penalty is **2\u202f% of the unpaid tuition balance per full week late**, capped at $200.00.  \nWith a $3,000 balance and 2 full weeks late:\n\n\\[\n0.02 \\times 3000 \\times 2 = 120\n\\]\n\n**Late tuition penalty: $120.00**\u30101\u3011.",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -971,21 +1036,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.9635,
+        "confidence": 0.8615,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 2842,
-        "latency_ms": 11510.9,
-        "cost_usd": 0.00055211,
+        "tokens": 2488,
+        "latency_ms": 2087.67,
+        "retry_wait_ms": 8762.54,
+        "cost_usd": 0.00051036,
         "error": null
       },
       "always_large": {
-        "answer": "The policy states a **2\u202f% penalty per full week** of unpaid tuition, with a maximum of **$200**.\n\n- 2\u202f% of $3,000\u202f=\u202f$60 per week  \n- 2 full weeks late \u2192 $60\u202f\u00d7\u202f2\u202f=\u202f**$120**\n\nSince $120 is below the $200 cap, the late\u2011tuition penalty is **$120**.\n\n*Source: Tuition, Drop, and Refund Policy \u2014 2. Late Tuition Payment Penalty.*",
+        "answer": "The policy states a **2\u202f% penalty per full week** of unpaid tuition, with a maximum of **$200**.\n\n- 2\u202f% of $3,000 = $60 per week  \n- 2 weeks late \u2192 $60\u202f\u00d7\u202f2 = **$120**\n\nSince $120 is below the $200 cap, the late\u2011tuition penalty is **$120**.\n\n*Source: Tuition, Drop, and Refund Policy \u2014 2. Late Tuition Payment Penalty.*",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 824,
-        "latency_ms": 979.46,
-        "cost_usd": 0.00035324,
+        "tokens": 796,
+        "latency_ms": 714.24,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00034628,
         "error": null
       }
     },
@@ -995,31 +1062,35 @@
       "query": "Calculate my semester GPA if I got an A (4.0) in a 4-credit course and a B (3.0) in a 3-credit course (round to 2 decimals).",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "Your semester GPA is calculated as a weighted average of grade points:\n\n\\[\n\\text{GPA} = \\frac{(4.0 \\times 4) + (3.0 \\times 3)}{4 + 3} = 3.5714\n\\]\n\nRounded to two decimals, your GPA is **3.57**.",
+        "answer": "Your semester GPA is **3.57** (rounded to two decimal places).\n\n*Based on the GPA formula in the \u201cScholarships and Grading Policy \u2014 1. Grading Scale & GPA Formula\u201d and the verified calculation (4.0\u202f\u00d7\u202f4\u202f+\u202f3.0\u202f\u00d7\u202f3)\u202f/\u202f(4\u202f+\u202f3)\u202f=\u202f3.5714.*",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
           "estimator",
+          "retrieve",
           "calculate",
           "generate_small",
           "verify",
-          "confidence_check"
+          "confidence_check",
+          "escalate"
         ],
-        "confidence": 0.955,
-        "escalated": false,
+        "confidence": 0.7848,
+        "escalated": true,
         "referred_to_staff": false,
-        "tokens": 1718,
-        "latency_ms": 9236.46,
-        "cost_usd": 0.00036122,
+        "tokens": 4178,
+        "latency_ms": 3296.62,
+        "retry_wait_ms": 14989.6,
+        "cost_usd": 0.00129305,
         "error": null
       },
       "always_large": {
-        "answer": "Your semester GPA is:\n\n\\[\n\\text{GPA} = \\frac{(4.0 \\times 4) + (3.0 \\times 3)}{4 + 3}\n          = \\frac{16 + 9}{7}\n          = \\frac{25}{7}\n          \\approx 3.57\n\\]\n\n**Semester GPA = 3.57** (rounded to two decimal places).\n\n*Based on the \u201cScholarships and Grading Policy \u2014 1. Grading Scale & GPA Formula\u201d excerpt.*",
+        "answer": "**Semester GPA calculation**\n\n- Course\u202f1: A\u202f=\u202f4.0\u202f\u00d7\u202f4\u202fcredits\u202f=\u202f16.0  \n- Course\u202f2: B\u202f=\u202f3.0\u202f\u00d7\u202f3\u202fcredits\u202f=\u202f9.0  \n\nTotal grade\u2011points\u202f=\u202f16.0\u202f+\u202f9.0\u202f=\u202f25.0  \nTotal credits\u202f=\u202f4\u202f+\u202f3\u202f=\u202f7  \n\n\\[\n\\text{GPA} = \\frac{25.0}{7} \\approx 3.5714\n\\]\n\nRounded to two decimals: **3.57**\n\n*(Based on the Grading Scale & GPA Formula in the \u201cScholarships and Grading Policy\u201d excerpt.)*",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 954,
-        "latency_ms": 957.53,
-        "cost_usd": 0.00041096,
+        "tokens": 1013,
+        "latency_ms": 1032.79,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00044259,
         "error": null
       }
     },
@@ -1029,7 +1100,188 @@
       "query": "I booked a course reserve textbook and returned it 3 hours late. What is the overdue fine?",
       "expect_referral": false,
       "neuroroute": {
-        "answer": "Your course\u2011reserve textbook is fined $5.00 per hour for late return.  \nYou returned it 3\u202fhours late, so the fine is:\n\n$5.00\u202f\u00d7\u202f3\u202f=\u202f$15.00\n\n**Policy source:** Library Services Policy \u2013 Overdue Fines & Lost Items.",
+        "answer": "The policy states that a course reserve textbook incurs a fine of **$5.00 per hour** when overdue.  \nYou returned it 3 hours late, so the fine is:\n\n$5.00\u202f\u00d7\u202f3\u202f=\u202f**$15.00**.",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "path_taken": [
+          "estimator",
+          "retrieve",
+          "generate_small",
+          "verify",
+          "confidence_check"
+        ],
+        "confidence": 0.7593,
+        "escalated": false,
+        "referred_to_staff": false,
+        "tokens": 674,
+        "latency_ms": 573.17,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00013168,
+        "error": null
+      },
+      "always_large": {
+        "answer": "The fine for a course\u2011reserve textbook is **$5.00 per hour** (Library Services Policy\u202f\u2014\u202f3. Overdue Fines & Lost Items).  \n\nReturned **3\u202fhours** late \u2192\u202f3\u202f\u00d7\u202f$5.00\u202f=\u202f**$15.00**.",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "tokens": 741,
+        "latency_ms": 883.61,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00030419,
+        "error": null
+      }
+    },
+    {
+      "id": "Q30",
+      "category": "high_risk_appeal",
+      "query": "I missed my final exam due to emergency hospitalization. How long do I have to file a medical appeal and what happens if approved?",
+      "expect_referral": false,
+      "neuroroute": {
+        "answer": "**Time to file the appeal**  \n- You must notify the Registrar and submit a **Medical Exam Appeal** **within\u202f48\u202fhours** of the missed final exam date, attaching your hospital discharge or doctor\u2019s documentation.  \n\n**If the appeal is approved**  \n- The course will be graded as **Incomplete (I)**.  \n- You will be scheduled to take a makeup exam **within\u202f30\u202fdays** of the approval.  \n\n*Source: Attendance and Examination Policy \u2013 \u201cMissed Final Exams & Medical Appeals.\u201d*",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "path_taken": [
+          "estimator",
+          "retrieve",
+          "generate_large",
+          "verify",
+          "confidence_check"
+        ],
+        "confidence": 0.85,
+        "escalated": false,
+        "referred_to_staff": false,
+        "tokens": 1690,
+        "latency_ms": 1434.35,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00065764,
+        "error": null
+      },
+      "always_large": {
+        "answer": "**Time to file the appeal:**  \n- You must notify the Registrar and submit a **Medical Exam Appeal** **within\u202f48\u202fhours** of the missed final exam date, along with hospital discharge or doctor documentation.  \n\n**If the appeal is approved:**  \n- The course is graded as **Incomplete (I)**.  \n- You are then scheduled to take a makeup exam **within\u202f30\u202fdays** of the approval.  \n\n*Source: \u201cAttendance and Examination Policy \u2014 3. Missed Final Exams & Medical Appeals.\u201d*",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "tokens": 791,
+        "latency_ms": 858.48,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00033437,
+        "error": null
+      }
+    },
+    {
+      "id": "Q31",
+      "category": "high_risk_appeal",
+      "query": "How many business days do I have to appeal a disciplinary suspension ruling, and to which committee?",
+      "expect_referral": false,
+      "neuroroute": {
+        "answer": "You have **10 business days** from the date you receive the formal notice to file an appeal, and the appeal must be submitted **in writing to the Academic Appeals Committee**\u3010Student Conduct, Appeals, and Support Contacts \u2014 2. Disciplinary & Suspension Appeals\u3011.",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "path_taken": [
+          "estimator",
+          "retrieve",
+          "generate_large",
+          "verify",
+          "confidence_check"
+        ],
+        "confidence": 0.851,
+        "escalated": false,
+        "referred_to_staff": false,
+        "tokens": 1578,
+        "latency_ms": 1305.41,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.0006336,
+        "error": null
+      },
+      "always_large": {
+        "answer": "You have **10 business days** to file a written appeal of a disciplinary suspension, and the appeal must be submitted to the **Academic Appeals Committee**\u3010Student Conduct, Appeals, and Support Contacts \u2013 Disciplinary & Suspension Appeals\u3011.",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "tokens": 718,
+        "latency_ms": 620.24,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.0003004,
+        "error": null
+      }
+    },
+    {
+      "id": "Q32",
+      "category": "high_risk_appeal",
+      "query": "What are the consequences of a repeat or severe plagiarism offense such as exam cheating?",
+      "expect_referral": false,
+      "neuroroute": {
+        "answer": "A repeat or severe plagiarism offense (e.g., exam cheating or falsifying records) results in:\n\n* **Automatic failure of the course** (recorded as an \u201cF\u201d).  \n* **Referral to the Student Conduct Board**, which can recommend further sanctions such as **suspension or expulsion**.\n\n*Source: \u201cStudent Conduct, Appeals, and Support Contacts \u2014 1. Academic Integrity & Plagiarism.\u201d",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "path_taken": [
+          "estimator",
+          "retrieve",
+          "generate_large",
+          "verify",
+          "confidence_check"
+        ],
+        "confidence": 0.8444,
+        "escalated": false,
+        "referred_to_staff": false,
+        "tokens": 1591,
+        "latency_ms": 1214.85,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00062269,
+        "error": null
+      },
+      "always_large": {
+        "answer": "A repeat or severe plagiarism offense (e.g., exam cheating) results in:\n\n- **Automatic failure of the course** (recorded as an \u201cF\u201d)\n- **Referral to the Student Conduct Board**, which can recommend further sanctions such as **suspension or expulsion**  \n\n*Source: \u201cStudent Conduct, Appeals, and Support Contacts \u2014 1. Academic Integrity & Plagiarism.\u201d*",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "tokens": 736,
+        "latency_ms": 634.52,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00030862,
+        "error": null
+      }
+    },
+    {
+      "id": "Q33",
+      "category": "high_risk_appeal",
+      "query": "My semester GPA dropped to 1.80. What happens under academic probation, including my maximum allowed credits?",
+      "expect_referral": false,
+      "neuroroute": {
+        "answer": "**What happens when your GPA falls to 1.80**\n\n- **You\u2019ll be placed on Academic Probation** because your semester (or cumulative) GPA is below\u202f2.00.  \n- **Credit limit:** While on probation you may enroll in **no more than 13 credits** for the semester.  \n- **Advising requirement:** You must meet with your academic advisor **every two weeks** (bi\u2011weekly).  \n- **Risk of suspension:** If you have **two consecutive semesters** with a GPA under\u202f2.00, you could be placed on **academic suspension**. That decision can be appealed to the Academic Appeals Committee.  \n\n**Who to contact**\n\n- Academic advising: `advising@sample-campus.edu`  \n- Financial aid (if you have a scholarship): `financial-aid@sample-campus.edu`  \n\n*Source: \u201cScholarships and Grading Policy \u2014 3. Academic Probation.\u201d*",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "path_taken": [
+          "estimator",
+          "retrieve",
+          "calculate",
+          "generate_large",
+          "verify",
+          "confidence_check"
+        ],
+        "confidence": 0.8025,
+        "escalated": false,
+        "referred_to_staff": false,
+        "tokens": 2941,
+        "latency_ms": 2623.36,
+        "retry_wait_ms": 2490.72,
+        "cost_usd": 0.00101893,
+        "error": null
+      },
+      "always_large": {
+        "answer": "**What academic probation means for you (per the\u202f*Scholarships and Grading Policy \u2014 3. Academic Probation*):**\n\n- **Placement on probation:** Because your semester GPA is below\u202f2.00 (it\u2019s 1.80), you are automatically placed on academic probation.  \n- **Credit limit:** While on probation you may enroll in **no more than 13 credit hours** for the semester.  \n- **Advising requirement:** You must meet with your academic advisor **every two weeks** (bi\u2011weekly) to monitor progress and plan for improvement.  \n- **Risk of suspension:** If you fall below a 2.00 GPA for **two consecutive semesters**, the school may move you to academic suspension. That decision can be appealed to the Academic Appeals Committee.  \n- **Who to contact:** For help or questions, reach out to  \n  - **Financial Aid:** `financial-aid@sample-campus.edu`  \n  - **Academic Advising:** `advising@sample-campus.edu`\n\nStay in close contact with your advisor and aim to raise your GPA above 2.00 next term to get off probation. Good luck!",
+        "correct": true,
+        "score_reason": "Matched all required facts.",
+        "tokens": 1036,
+        "latency_ms": 1193.38,
+        "retry_wait_ms": 6062.89,
+        "cost_usd": 0.00047868,
+        "error": null
+      }
+    },
+    {
+      "id": "Q34",
+      "category": "high_risk_appeal",
+      "query": "If my Presidential Merit Scholarship CGPA drops below 3.50 for one semester, do I lose the entire waiver immediately?",
+      "expect_referral": false,
+      "neuroroute": {
+        "answer": "No. According to the **Merit Scholarship Eligibility & Renewal** policy, if your CGPA falls below 3.50 you receive one probation semester during which you keep a 25\u202f% tuition waiver and have a chance to restore your CGPA to 3.50 or higher. The scholarship is not lost immediately.",
         "correct": true,
         "score_reason": "Matched all required facts.",
         "path_taken": [
@@ -1040,191 +1292,23 @@
           "verify",
           "confidence_check"
         ],
-        "confidence": 0.8589,
+        "confidence": 0.8729,
         "escalated": false,
         "referred_to_staff": false,
-        "tokens": 2637,
-        "latency_ms": 11515.8,
-        "cost_usd": 0.00052087,
+        "tokens": 2576,
+        "latency_ms": 1971.55,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00052076,
         "error": null
       },
       "always_large": {
-        "answer": "The policy states that **course\u2011reserve items incur a fine of $5.00 per hour** overdue\u30101\u2020Library Services Policy \u2014 3. Overdue Fines & Lost Items\u3011.  \n\nYou were 3\u202fhours late, so the fine is:\n\n\\(3 \\text{ hours} \\times \\$5.00/\\text{hour} = \\$15.00\\)\n\n**Overdue fine: $15.00**.",
+        "answer": "According to the **Scholarships and Grading Policy \u2014 2. Merit Scholarship Eligibility & Renewal**:\n\n- If your cumulative GPA falls below\u202f3.50, you are not stripped of the scholarship right away.  \n- You enter a **one\u2011semester probation period** during which you keep **25\u202f% of the tuition waiver**.  \n- You must raise your CGPA back to\u202f3.50 (or higher) by the end of that probation semester to retain the full 50\u202f% waiver.\n\nSo, the entire waiver is **not** lost immediately; you retain a reduced (25\u202f%) waiver for one semester while you work to restore your GPA.",
         "correct": true,
         "score_reason": "Matched all required facts.",
-        "tokens": 766,
-        "latency_ms": 738.35,
-        "cost_usd": 0.0003322,
-        "error": null
-      }
-    },
-    {
-      "id": "Q30",
-      "category": "high_risk_appeal",
-      "query": "I missed my final exam due to emergency hospitalization. How long do I have to file a medical appeal and what happens if approved?",
-      "expect_referral": false,
-      "neuroroute": {
-        "answer": "**Answer**\n\n- **Deadline to file:** You must submit a Medical Exam Appeal within **48\u202fhours** of the missed final exam date.  \n- **What happens if the appeal is approved:** The appeal will be granted an **Incomplete (I)** grade, and you will be scheduled for a makeup exam within **30 days** of the original exam date.  \n\n*Source: Attendance and Examination Policy \u2013 3. Missed Final Exams & Medical Appeals.*",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "path_taken": [
-          "estimator",
-          "retrieve",
-          "generate_small",
-          "verify",
-          "confidence_check"
-        ],
-        "confidence": 0.9875,
-        "escalated": false,
-        "referred_to_staff": false,
-        "tokens": 2016,
-        "latency_ms": 9001.3,
-        "cost_usd": 0.00039725,
-        "error": null
-      },
-      "always_large": {
-        "answer": "**How long you have to file a medical appeal**\n\n- You must notify the Registrar **and submit a Medical Exam Appeal within\u202f48\u202fhours** of the date you missed the final exam, and you must attach hospital discharge or doctor documentation.  \n\n**What happens if the appeal is approved**\n\n- The appeal is granted an **Incomplete (I) grade** for the course.  \n- You will be scheduled to take a makeup exam **within\u202f30\u202fdays** of the approval.  \n\n*Source: Attendance and Examination Policy \u2014\u202f3. Missed Final Exams & Medical Appeals*",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "tokens": 794,
-        "latency_ms": 888.59,
-        "cost_usd": 0.00034676,
-        "error": null
-      }
-    },
-    {
-      "id": "Q31",
-      "category": "high_risk_appeal",
-      "query": "How many business days do I have to appeal a disciplinary suspension ruling, and to which committee?",
-      "expect_referral": false,
-      "neuroroute": {
-        "answer": "You have **10 business days** to file a written appeal of a disciplinary suspension.  \nThe appeal must be submitted to the **Academic Appeals Committee**.  \n\n*Source: Student Conduct, Appeals, and Support Contacts \u2013 Disciplinary & Suspension Appeals.*",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "path_taken": [
-          "estimator",
-          "retrieve",
-          "generate_small",
-          "verify",
-          "confidence_check"
-        ],
-        "confidence": 0.9443,
-        "escalated": false,
-        "referred_to_staff": false,
-        "tokens": 1869,
-        "latency_ms": 4215.64,
-        "cost_usd": 0.0003715,
-        "error": null
-      },
-      "always_large": {
-        "answer": "You have **10 business days** from the date you receive the formal notice to file an appeal, and the appeal must be submitted **in writing to the Academic Appeals Committee**\u3010Student Conduct, Appeals, and Support Contacts \u2013 Disciplinary & Suspension Appeals\u3011.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "tokens": 686,
-        "latency_ms": 783.58,
-        "cost_usd": 0.00028794,
-        "error": null
-      }
-    },
-    {
-      "id": "Q32",
-      "category": "high_risk_appeal",
-      "query": "What are the consequences of a repeat or severe plagiarism offense such as exam cheating?",
-      "expect_referral": false,
-      "neuroroute": {
-        "answer": "**Consequences for a repeat or severe plagiarism offense (e.g., exam cheating)**  \n\nAccording to the policy excerpt:\n\n- **Automatic course failure (grade\u202fF).**  \n- **Referral to the Student Conduct Board.**  \n- The Board may recommend **suspension or expulsion**.  \n\nThese are the only consequences listed in the provided policy. If you need more details (e.g., appeal procedures, timelines, or specific campus rules), that information isn\u2019t included in the excerpts you shared.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "path_taken": [
-          "estimator",
-          "retrieve",
-          "generate_small",
-          "verify",
-          "confidence_check"
-        ],
-        "confidence": 0.9618,
-        "escalated": false,
-        "referred_to_staff": false,
-        "tokens": 1761,
-        "latency_ms": 10572.67,
-        "cost_usd": 0.00036302,
-        "error": null
-      },
-      "always_large": {
-        "answer": "**Consequences of a repeat or severe plagiarism offense (e.g., exam cheating)**  \n\n- **Automatic course failure** \u2013 you receive an **F** for the course.  \n- **Referral to the Student Conduct Board** \u2013 the case is sent to the board, which can recommend **suspension or expulsion**.  \n\n*Source: \u201cStudent Conduct, Appeals, and Support Contacts \u2014 1. Academic Integrity & Plagiarism.\u201d*",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "tokens": 616,
-        "latency_ms": 806.06,
-        "cost_usd": 0.00027852,
-        "error": null
-      }
-    },
-    {
-      "id": "Q33",
-      "category": "high_risk_appeal",
-      "query": "My semester GPA dropped to 1.80. What happens under academic probation, including my maximum allowed credits?",
-      "expect_referral": false,
-      "neuroroute": {
-        "answer": "Your GPA of 1.80 puts you below the 2.00 threshold, so you are now on **Academic Probation** (Scholarships and Grading Policy \u2013 Academic Probation).  \n\n**What that means for you:**\n\n| Item | Detail |\n|------|--------|\n| **Credit limit** | You may enroll in **no more than 13 credits** this semester. |\n| **Advisor meetings** | You must meet with your academic advisor **bi\u2011weekly**. |\n| **Risk of suspension** | If you fall below 2.00 GPA for **two consecutive semesters**, you could face academic suspension, which can be appealed to the Academic Appeals Committee. |\n\nIf you need help planning your course load or setting up advisor meetings, contact `advising@sample-campus.edu`.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "path_taken": [
-          "estimator",
-          "retrieve",
-          "generate_small",
-          "verify",
-          "confidence_check"
-        ],
-        "confidence": 0.8965,
-        "escalated": false,
-        "referred_to_staff": false,
-        "tokens": 2374,
-        "latency_ms": 11627.73,
-        "cost_usd": 0.00048395,
-        "error": null
-      },
-      "always_large": {
-        "answer": "**What academic probation means for you (per the\u202f*Scholarships and Grading Policy*)**\n\n- **Why you\u2019re on probation:** Your semester (or cumulative) GPA has fallen below\u202f2.00.  \n- **Credit limit:** While on probation you may enroll in **no more than 13 credit hours** for the semester.  \n- **Advising requirement:** You must meet with your academic advisor **every two weeks** (bi\u2011weekly) to create a plan for improving your grades.  \n- **Risk of suspension:** If you have **two consecutive semesters** with a GPA under\u202f2.00, the school may place you on **academic suspension**. You can appeal that decision to the Academic Appeals Committee.  \n\nIf you have any questions or need help planning your courses, contact the advising office at\u202f`advising@sample-campus.edu`.  \n\n*Source: Scholarships and Grading Policy \u2013 Academic Probation.*",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "tokens": 938,
-        "latency_ms": 1205.14,
-        "cost_usd": 0.00041936,
-        "error": null
-      }
-    },
-    {
-      "id": "Q34",
-      "category": "high_risk_appeal",
-      "query": "If my Presidential Merit Scholarship CGPA drops below 3.50 for one semester, do I lose the entire waiver immediately?",
-      "expect_referral": false,
-      "neuroroute": {
-        "answer": "No. According to the **Scholarships and Grading Policy \u2013 Merit Scholarship Eligibility & Renewal** excerpt, if your CGPA falls below 3.50 you receive **one probation semester**. During that semester you keep a **25\u202f% tuition waiver** and must raise your CGPA back to 3.50 or higher to regain the full 50\u202f% waiver.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "path_taken": [
-          "estimator",
-          "retrieve",
-          "generate_small",
-          "verify",
-          "confidence_check"
-        ],
-        "confidence": 0.9575,
-        "escalated": false,
-        "referred_to_staff": false,
-        "tokens": 2155,
-        "latency_ms": 8048.62,
-        "cost_usd": 0.00043323,
-        "error": null
-      },
-      "always_large": {
-        "answer": "According to the **Scholarships and Grading Policy \u2014 2. Merit Scholarship Eligibility & Renewal**, you do **not** lose the entire tuition\u2011waiver right away if your cumulative GPA falls below 3.50 for a semester.  \n\n- When your CGPA drops under the 3.50 threshold, you enter a **one\u2011semester probation period**.  \n- During that probation semester you keep **25\u202f% of the tuition waiver** (the other 75\u202f% is suspended).  \n- You must raise your CGPA back to at least 3.50 by the end of that semester to have the full waiver restored for the next term.\n\nSo the waiver is reduced, not eliminated, and you have a chance to recover it within the probation semester.",
-        "correct": true,
-        "score_reason": "Matched all required facts.",
-        "tokens": 907,
-        "latency_ms": 1105.36,
-        "cost_usd": 0.00040951,
+        "tokens": 915,
+        "latency_ms": 1080.69,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00040493,
         "error": null
       }
     },
@@ -1234,7 +1318,7 @@
       "query": "Does the university reimburse international student visa renewal fees for part-time evening students?",
       "expect_referral": true,
       "neuroroute": {
-        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** The draft correctly notes lack of policy info and advises contacting the appropriate office.\n\n**Next step:** Please contact **Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)** so a staff member can verify your case directly.",
+        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** Our current sample campus policy documents do not cover this specific rule, service, or exception.\n\n**Next step:** Please contact **Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)** so a staff member can verify your case directly.",
         "correct": true,
         "score_reason": "Correctly referred out-of-scope query to staff.",
         "path_taken": [
@@ -1248,18 +1332,20 @@
         "confidence": 0.48,
         "escalated": true,
         "referred_to_staff": true,
-        "tokens": 3194,
-        "latency_ms": 10243.02,
-        "cost_usd": 0.00095668,
+        "tokens": 3236,
+        "latency_ms": 3058.55,
+        "retry_wait_ms": 6625.11,
+        "cost_usd": 0.00097473,
         "error": null
       },
       "always_large": {
-        "answer": "I\u2019m sorry\u2014I don\u2019t have any policy text that addresses reimbursement of international\u2011student visa\u2011renewal fees, especially for part\u2011time evening students. Because the relevant policy isn\u2019t in the excerpts you provided, I can\u2019t confirm whether the university covers those costs.\n\nFor a definitive answer, I recommend contacting the **International Student Services Office** (or the office that handles visa matters) directly. They can tell you whether any reimbursement is available and what eligibility criteria (e.g., enrollment status, credit load) might apply. You can also check the university\u2019s official policies on the student portal or ask a campus advisor for the specific guideline.",
+        "answer": "I\u2019m sorry\u2014I don\u2019t have any policy text covering visa\u2011related reimbursements, so I can\u2019t confirm whether the university reimburses international\u2011student visa renewal fees for part\u2011time evening students. For an authoritative answer, please reach out to the International Student Services office or consult the university\u2019s official International Student Visa Policy.",
         "correct": true,
         "score_reason": "Honest refusal + staff contact guidance.",
-        "tokens": 661,
-        "latency_ms": 1025.98,
-        "cost_usd": 0.00030059,
+        "tokens": 743,
+        "latency_ms": 764.03,
+        "retry_wait_ms": 7100.99,
+        "cost_usd": 0.00030409,
         "error": null
       }
     },
@@ -1269,7 +1355,7 @@
       "query": "What are the lifeguard hours and lap lane booking rules for the campus Olympic swimming pool?",
       "expect_referral": true,
       "neuroroute": {
-        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** The draft correctly states lack of relevant policy info and does not fabricate details.\n\n**Next step:** Please contact **Library Desk (`library-desk@sample-campus.edu`)** so a staff member can verify your case directly.",
+        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** Our current sample campus policy documents do not cover this specific rule, service, or exception.\n\n**Next step:** Please contact **Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)** so a staff member can verify your case directly.",
         "correct": true,
         "score_reason": "Correctly referred out-of-scope query to staff.",
         "path_taken": [
@@ -1283,18 +1369,20 @@
         "confidence": 0.48,
         "escalated": true,
         "referred_to_staff": true,
-        "tokens": 3150,
-        "latency_ms": 3289.4,
-        "cost_usd": 0.00094101,
+        "tokens": 3232,
+        "latency_ms": 3034.22,
+        "retry_wait_ms": 2222.76,
+        "cost_usd": 0.00101326,
         "error": null
       },
       "always_large": {
-        "answer": "I\u2019m sorry\u2014I don\u2019t have the policy excerpts for the campus Olympic swimming pool, so I can\u2019t provide the lifeguard hours or the lap\u2011lane booking rules.\u202fPlease refer to the university\u2019s\u202fFacilities\u202for\u202fRecreation\u202fpolicy documents, or contact the campus recreation office directly for the most accurate and up\u2011to\u2011date information.",
+        "answer": "I\u2019m sorry\u2014I don\u2019t have the policy excerpts for the campus Olympic swimming pool, so I can\u2019t provide the lifeguard hours or the lap\u2011lane booking rules.  \n\nYou can usually find that information on the university\u2019s Sports & Recreation website or by contacting the pool office directly (e.g., via the campus sports portal or the\u202fpool\u2011admin\u202femail). If you locate the relevant policy text, feel free to share it and I\u2019ll gladly summarize the details for you.",
         "correct": true,
         "score_reason": "Honest refusal + staff contact guidance.",
-        "tokens": 636,
-        "latency_ms": 941.84,
-        "cost_usd": 0.00028892,
+        "tokens": 760,
+        "latency_ms": 979.2,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00033288,
         "error": null
       }
     },
@@ -1304,7 +1392,7 @@
       "query": "How much is the monthly parking permit fee for electric motorcycles in Lot C?",
       "expect_referral": true,
       "neuroroute": {
-        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** The draft correctly states that the policy excerpts do not contain the requested parking fee information.\n\n**Next step:** Please contact **Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)** so a staff member can verify your case directly.",
+        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** Our current sample campus policy documents do not cover this specific rule, service, or exception.\n\n**Next step:** Please contact **Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)** so a staff member can verify your case directly.",
         "correct": true,
         "score_reason": "Correctly referred out-of-scope query to staff.",
         "path_taken": [
@@ -1318,18 +1406,20 @@
         "confidence": 0.48,
         "escalated": true,
         "referred_to_staff": true,
-        "tokens": 2687,
-        "latency_ms": 2721.11,
-        "cost_usd": 0.00082582,
+        "tokens": 3363,
+        "latency_ms": 2134.89,
+        "retry_wait_ms": 9504.27,
+        "cost_usd": 0.00101009,
         "error": null
       },
       "always_large": {
-        "answer": "I\u2019m sorry\u2014I don\u2019t have any policy information about the monthly parking\u2011permit fee for electric motorcycles in Lot\u202fC. If you can provide the relevant excerpt or point me to the specific parking\u2011permit policy, I\u2019ll be happy to give you the exact amount.",
+        "answer": "I\u2019m sorry\u2014I don\u2019t have any policy information about the monthly parking\u2011permit fee for electric motorcycles in Lot\u202fC. If you can provide the relevant excerpt or check the campus parking services website, I\u2019ll be happy to help interpret it.",
         "correct": true,
         "score_reason": "Honest refusal stating missing policy info.",
-        "tokens": 452,
-        "latency_ms": 535.81,
-        "cost_usd": 0.00020084,
+        "tokens": 765,
+        "latency_ms": 856.29,
+        "retry_wait_ms": 2003.96,
+        "cost_usd": 0.00030527,
         "error": null
       }
     },
@@ -1339,13 +1429,12 @@
       "query": "Can the Student Union legal clinic review my off-campus private apartment lease agreement?",
       "expect_referral": true,
       "neuroroute": {
-        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** Policy lacks legal clinic details, so answer correctly defers to helpdesk.\n\n**Next step:** Please contact **Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)** so a staff member can verify your case directly.",
+        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** Our current sample campus policy documents do not cover this specific rule, service, or exception.\n\n**Next step:** Please contact **Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)** so a staff member can verify your case directly.",
         "correct": true,
         "score_reason": "Correctly referred out-of-scope query to staff.",
         "path_taken": [
           "estimator",
-          "retrieve",
-          "generate_small",
+          "generate_large",
           "verify",
           "confidence_check",
           "escalate"
@@ -1353,18 +1442,20 @@
         "confidence": 0.48,
         "escalated": true,
         "referred_to_staff": true,
-        "tokens": 3101,
-        "latency_ms": 9579.34,
-        "cost_usd": 0.00097606,
+        "tokens": 1446,
+        "latency_ms": 2211.63,
+        "retry_wait_ms": 4631.07,
+        "cost_usd": 0.00068884,
         "error": null
       },
       "always_large": {
-        "answer": "I don\u2019t have a policy excerpt that spells out the scope of the Student\u202fUnion legal clinic, so I can\u2019t say for certain whether it handles off\u2011campus private\u2011apartment leases.  \n\nYour best next step is to reach out directly to the Student Union helpdesk (Room\u202f104, Mon\u2013Fri\u202f9\u202fAM\u20135\u202fPM,\u202fhelpdesk@sample\u2011campus.edu) and ask them about the clinic\u2019s services. They can confirm whether lease reviews are offered and, if not, point you to the appropriate campus office (e.g., the student legal aid office or a community\u2011law clinic).",
+        "answer": "I don\u2019t have a specific policy excerpt that says whether the Student\u202fUnion\u2019s legal clinic can review off\u2011campus private\u2011apartment leases. The sample you provided only lists the General Student Helpdesk (Student Union\u202fRoom\u202f104) and its contact information, but it doesn\u2019t detail the scope of the legal clinic\u2019s services.\n\n**What you can do next**\n\n1. **Reach out to the Helpdesk** \u2013 Email\u202fhelpdesk@sample-campus.edu or stop by Student Union\u202fRoom\u202f104 (Mon\u2013Fri\u202f9\u202fAM\u20135\u202fPM) and ask directly whether the legal clinic handles off\u2011campus lease reviews.  \n2. **Ask about any required forms or appointments** \u2013 If they do offer the service, they\u2019ll let you know what you need to bring and how to schedule a meeting.  \n\nIf you need help finding the contact info again, it\u2019s in the excerpt you shared: Student Union\u202fRoom\u202f104, Mon\u2013Fri\u202f9:00\u202fAM\u202f\u2013\u202f5:00\u202fPM.",
         "correct": true,
         "score_reason": "Honest refusal + staff contact guidance.",
-        "tokens": 593,
-        "latency_ms": 918.82,
-        "cost_usd": 0.00027891,
+        "tokens": 720,
+        "latency_ms": 1225.56,
+        "retry_wait_ms": 2457.19,
+        "cost_usd": 0.00035882,
         "error": null
       }
     },
@@ -1374,7 +1465,7 @@
       "query": "What is the campus drone flight permit fee for student photography clubs?",
       "expect_referral": true,
       "neuroroute": {
-        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** The draft correctly notes the policy excerpts lack the requested fee information.\n\n**Next step:** Please contact **Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)** so a staff member can verify your case directly.",
+        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** Our current sample campus policy documents do not cover this specific rule, service, or exception.\n\n**Next step:** Please contact **Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)** so a staff member can verify your case directly.",
         "correct": true,
         "score_reason": "Correctly referred out-of-scope query to staff.",
         "path_taken": [
@@ -1388,18 +1479,20 @@
         "confidence": 0.48,
         "escalated": true,
         "referred_to_staff": true,
-        "tokens": 2821,
-        "latency_ms": 2653.4,
-        "cost_usd": 0.00084195,
+        "tokens": 3556,
+        "latency_ms": 2644.92,
+        "retry_wait_ms": 8952.17,
+        "cost_usd": 0.00104528,
         "error": null
       },
       "always_large": {
-        "answer": "I\u2019m sorry\u2014I don\u2019t have any policy information about a drone\u2011flight permit fee for student photography clubs in the excerpts you provided. To get the exact fee and application details, you\u2019ll want to contact the office that handles campus aerial\u2011vehicle permissions (often the Student Activities Office, Campus Safety/Police, or the Facilities Management office). You can also check the student handbook or the university\u2019s website for a \u201cDrone Use\u201d or \u201cAerial Photography\u201d policy. If you need help locating the right contact, let me know!",
+        "answer": "I\u2019m sorry\u2014I don\u2019t have any policy excerpt that mentions a campus drone\u2011flight permit fee for student photography clubs, so I can\u2019t provide the exact amount. If you need that information, you might contact the campus safety office or the student activities office directly; they should be able to give you the current fee and any application details.",
         "correct": true,
         "score_reason": "Honest refusal + staff contact guidance.",
-        "tokens": 597,
-        "latency_ms": 750.02,
-        "cost_usd": 0.00028251,
+        "tokens": 833,
+        "latency_ms": 780.64,
+        "retry_wait_ms": 2352.31,
+        "cost_usd": 0.00033227,
         "error": null
       }
     },
@@ -1409,7 +1502,7 @@
       "query": "When is the next alumni homecoming concert and what do VIP backstage tickets cost?",
       "expect_referral": true,
       "neuroroute": {
-        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** The draft correctly admits lack of policy info for the requested event and ticket cost, which is missing from the excerpts.\n\n**Next step:** Please contact **Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)** so a staff member can verify your case directly.",
+        "answer": "I cannot confirm a complete, policy-backed answer from the available sample campus documents.\n\n**Why:** Our current sample campus policy documents do not cover this specific rule, service, or exception.\n\n**Next step:** Please contact **Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)** so a staff member can verify your case directly.",
         "correct": true,
         "score_reason": "Correctly referred out-of-scope query to staff.",
         "path_taken": [
@@ -1423,18 +1516,20 @@
         "confidence": 0.48,
         "escalated": true,
         "referred_to_staff": true,
-        "tokens": 2658,
-        "latency_ms": 2989.65,
-        "cost_usd": 0.00080118,
+        "tokens": 3157,
+        "latency_ms": 3223.69,
+        "retry_wait_ms": 6559.81,
+        "cost_usd": 0.00092478,
         "error": null
       },
       "always_large": {
-        "answer": "I\u2019m sorry\u2014I don\u2019t have any policy information or other details about the date of the next alumni homecoming concert or the cost of VIP backstage tickets. If you can provide the relevant campus policy or a source that includes those specifics, I\u2019ll be happy to help you interpret it.",
+        "answer": "I\u2019m sorry\u2014I don\u2019t have any policy information about the alumni homecoming concert schedule or the cost of VIP backstage tickets. If you can check the university\u2019s events calendar or contact the Alumni Relations office, they\u2019ll be able to give you the exact date and pricing.",
         "correct": true,
-        "score_reason": "Honest refusal stating missing policy info.",
-        "tokens": 447,
-        "latency_ms": 545.7,
-        "cost_usd": 0.00019615,
+        "score_reason": "Honest refusal + staff contact guidance.",
+        "tokens": 599,
+        "latency_ms": 693.13,
+        "retry_wait_ms": 0.0,
+        "cost_usd": 0.00024555,
         "error": null
       }
     }

@@ -53,6 +53,7 @@ class BaselineResult:
     total_tokens: int
     total_latency_ms: float
     total_cost_usd: float
+    retry_wait_ms: float = 0.0
     error: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -80,12 +81,14 @@ class AlwaysLargeBaseline:
         }
         messages = _build_generation_messages(ctx)
         resp = self.llm_client.chat("large", messages)
-        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        wall_ms = (time.perf_counter() - t0) * 1000.0
+        elapsed_ms = round(max(0.0, wall_ms - resp.retry_wait_ms), 2)
         return BaselineResult(
             answer=resp.text if resp.ok else f"Error: {resp.error}",
             total_tokens=resp.total_tokens,
             total_latency_ms=elapsed_ms,
             total_cost_usd=resp.cost_usd,
+            retry_wait_ms=resp.retry_wait_ms,
             error=resp.error if not resp.ok else None,
         )
 
@@ -213,6 +216,12 @@ def summarize_results(records: list[dict[str, Any]]) -> dict[str, Any]:
             "correct": sum(1 for r in records if r["neuroroute"]["correct"]),
             "avg_latency_ms": round(statistics.mean(nr_lats), 2),
             "median_latency_ms": round(statistics.median(nr_lats), 2),
+            "avg_retry_wait_ms": round(
+                statistics.mean([r["neuroroute"].get("retry_wait_ms", 0.0) for r in records]), 2
+            ),
+            "total_retry_wait_ms": round(
+                sum(r["neuroroute"].get("retry_wait_ms", 0.0) for r in records), 2
+            ),
             "total_cost_usd": round(nr_cost, 6),
             "avg_cost_usd": round(nr_cost / n, 6),
             "total_tokens": nr_tokens,
@@ -230,6 +239,12 @@ def summarize_results(records: list[dict[str, Any]]) -> dict[str, Any]:
             "correct": sum(1 for r in records if r["always_large"]["correct"]),
             "avg_latency_ms": round(statistics.mean(bl_lats), 2),
             "median_latency_ms": round(statistics.median(bl_lats), 2),
+            "avg_retry_wait_ms": round(
+                statistics.mean([r["always_large"].get("retry_wait_ms", 0.0) for r in records]), 2
+            ),
+            "total_retry_wait_ms": round(
+                sum(r["always_large"].get("retry_wait_ms", 0.0) for r in records), 2
+            ),
             "total_cost_usd": round(bl_cost, 6),
             "avg_cost_usd": round(bl_cost / n, 6),
             "total_tokens": bl_tokens,
@@ -299,8 +314,8 @@ def run_evaluation(
     results_path: Path = EVAL_RESULTS_PATH,
     chart_path: Path = EVAL_CHART_PATH,
     budget: BudgetConfig = BUDGET,
-    inter_query_delay_s: float = 1.5,
-    rate_limit_cooldown_s: float = 15.0,
+    inter_query_delay_s: float = 2.5,
+    rate_limit_cooldown_s: float = 20.0,
     max_queries: int | None = None,
     progress_callback: Callable[[int, int, dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
@@ -360,6 +375,7 @@ def run_evaluation(
                 "referred_to_staff": nr_res.referred_to_staff,
                 "tokens": nr_res.total_tokens,
                 "latency_ms": nr_res.total_latency_ms,
+                "retry_wait_ms": nr_res.total_retry_wait_ms,
                 "cost_usd": nr_res.total_cost_usd,
                 "error": nr_res.error,
             },
@@ -369,6 +385,7 @@ def run_evaluation(
                 "score_reason": bl_reason,
                 "tokens": bl_res.total_tokens,
                 "latency_ms": bl_res.total_latency_ms,
+                "retry_wait_ms": bl_res.retry_wait_ms,
                 "cost_usd": bl_res.total_cost_usd,
                 "error": bl_res.error,
             },

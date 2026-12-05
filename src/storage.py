@@ -46,6 +46,7 @@ class QueryStorage:
                     total_prompt_tokens INTEGER NOT NULL,
                     total_completion_tokens INTEGER NOT NULL,
                     total_latency_ms REAL NOT NULL,
+                    total_retry_wait_ms REAL NOT NULL DEFAULT 0.0,
                     total_cost_usd REAL NOT NULL,
                     confidence REAL,
                     confidence_breakdown TEXT NOT NULL,
@@ -62,6 +63,14 @@ class QueryStorage:
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_query_logs_created_at ON query_logs(created_at DESC)"
             )
+            cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(query_logs)").fetchall()
+            }
+            if "total_retry_wait_ms" not in cols:
+                conn.execute(
+                    "ALTER TABLE query_logs ADD COLUMN total_retry_wait_ms REAL NOT NULL DEFAULT 0.0"
+                )
             conn.commit()
 
     def log_result(self, result: ExecutionResult) -> int:
@@ -75,10 +84,10 @@ class QueryStorage:
                     created_at, query, answer, complexity, risk,
                     needs_retrieval, needs_calculator, estimator_source, estimator_reason,
                     planned_dag, path_taken, total_tokens, total_prompt_tokens,
-                    total_completion_tokens, total_latency_ms, total_cost_usd,
+                    total_completion_tokens, total_latency_ms, total_retry_wait_ms, total_cost_usd,
                     confidence, confidence_breakdown, escalated, referred_to_staff,
                     budget_exhausted, steps_json, error
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     now_iso,
@@ -96,6 +105,7 @@ class QueryStorage:
                     int(result.total_prompt_tokens),
                     int(result.total_completion_tokens),
                     float(result.total_latency_ms),
+                    float(result.total_retry_wait_ms),
                     float(result.total_cost_usd),
                     result.confidence,
                     json.dumps(result.confidence_breakdown),

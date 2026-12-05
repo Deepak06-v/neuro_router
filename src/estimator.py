@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any
+from typing import Any, Literal
 
 from src.llm_client import GroqLLMClient
 from src.schemas import Level, QueryEstimate
 
 VALID_LEVELS: set[str] = {"low", "medium", "high"}
+EstimatorMode = Literal["auto", "llm", "rule"]
 
 ESTIMATOR_SYSTEM_PROMPT = """You are the Complexity Estimator for a university student helpdesk AI router.
 Analyze the student's query and return ONLY a valid JSON object with these exact keys:
@@ -27,23 +28,38 @@ Guidelines:
 
 _RETRIEVAL_KEYWORDS = (
     "policy",
+    "policies",
     "rule",
+    "rules",
     "deadline",
     "fee",
+    "fees",
+    "fine",
+    "fines",
     "tuition",
     "hostel",
     "dorm",
+    "mess",
     "library",
     "exam",
+    "exams",
     "attendance",
+    "attended",
+    "class",
+    "classes",
+    "course",
+    "courses",
     "scholarship",
     "refund",
     "grade",
+    "grades",
     "gpa",
     "cgpa",
     "credit",
+    "credits",
     "drop",
     "withdraw",
+    "withdrawal",
     "admission",
     "transcript",
     "id card",
@@ -57,6 +73,16 @@ _RETRIEVAL_KEYWORDS = (
     "graduation",
     "registrar",
     "bursar",
+    "condonation",
+    "probation",
+    "study room",
+    "borrow",
+    "overdue",
+    "curfew",
+    "dean",
+    "honors",
+    "plagiarism",
+    "re-evaluation",
 )
 
 _HIGH_RISK_KEYWORDS = (
@@ -73,24 +99,20 @@ _HIGH_RISK_KEYWORDS = (
     "cheating",
     "probation",
     "medical leave",
-    "withdraw",
     "refund dispute",
     "legal",
 )
 
 _MEDIUM_RISK_KEYWORDS = (
-    "fee",
-    "fine",
     "scholarship",
     "financial aid",
-    "exam",
-    "attendance",
-    "grade",
-    "gpa",
-    "cgpa",
-    "deadline",
+    "refund",
+    "withdraw",
+    "withdrawal",
+    "condonation",
+    "re-evaluation",
     "penalty",
-    "late",
+    "academic probation",
 )
 
 _CALCULATOR_KEYWORDS = (
@@ -104,15 +126,34 @@ _CALCULATOR_KEYWORDS = (
     "gpa",
     "cgpa",
     "how much",
-    "how many days",
+    "how many",
+    "how many more",
+    "in a row",
     "remaining",
     "difference",
     "multiply",
     "divide",
 )
 
+_GREETING_OR_META_RE = re.compile(
+    r"^\s*(hi|hello|hey|thanks|thank you|good morning|good afternoon|good evening|"
+    r"what can (you|this).*help|who are you)\b",
+    flags=re.IGNORECASE,
+)
+
 _MATH_EXPR_RE = re.compile(r"\d+\s*[\+\-\*/%]\s*\d+")
+_PERCENT_NUM_RE = re.compile(r"\d+(?:\.\d+)?\s*%")
 _MULTI_NUM_RE = re.compile(r"\d+(?:\.\d+)?")
+
+
+def _has_keyword(text: str, keywords: tuple[str, ...]) -> bool:
+    for kw in keywords:
+        if " " in kw or "-" in kw:
+            if kw in text:
+                return True
+        elif re.search(rf"\b{re.escape(kw)}\b", text):
+            return True
+    return False
 
 
 def _extract_json_object(raw_text: str) -> dict[str, Any]:
@@ -161,26 +202,29 @@ def _normalize_bool(value: Any, default: bool = False) -> bool:
 
 
 def rule_based_estimate(query: str, fallback_note: str | None = None) -> QueryEstimate:
-    """Deterministic heuristic estimator used when LLM estimation fails or is disabled."""
+    """Deterministic heuristic estimator used for clear cases or LLM fallback."""
     q = query.strip().lower()
     words = q.split()
 
-    needs_retrieval = any(kw in q for kw in _RETRIEVAL_KEYWORDS)
+    needs_retrieval = _has_keyword(q, _RETRIEVAL_KEYWORDS)
 
     has_math_expr = bool(_MATH_EXPR_RE.search(q))
+    has_percent = bool(_PERCENT_NUM_RE.search(q))
     numbers_found = _MULTI_NUM_RE.findall(q)
-    has_calc_words = any(kw in q for kw in _CALCULATOR_KEYWORDS)
-    needs_calculator = has_math_expr or (has_calc_words and len(numbers_found) >= 1)
+    has_calc_words = _has_keyword(q, _CALCULATOR_KEYWORDS)
+    needs_calculator = has_math_expr or (
+        (has_calc_words or has_percent) and len(numbers_found) >= 1
+    )
 
-    if any(kw in q for kw in _HIGH_RISK_KEYWORDS):
+    if _has_keyword(q, _HIGH_RISK_KEYWORDS):
         risk: Level = "high"
-    elif any(kw in q for kw in _MEDIUM_RISK_KEYWORDS):
+    elif _has_keyword(q, _MEDIUM_RISK_KEYWORDS):
         risk = "medium"
     else:
         risk = "low"
 
-    multi_clause = q.count("?") > 1 or " and " in q or " vs " in q or " compare " in q
-    if risk == "high" or (needs_retrieval and needs_calculator) or len(words) >= 28 or multi_clause:
+    multi_clause = q.count("?") > 1 or " vs " in q or " compare " in q
+    if risk == "high" or len(words) >= 28 or multi_clause:
         complexity: Level = "high"
     elif needs_retrieval or needs_calculator or len(words) >= 12:
         complexity = "medium"
@@ -211,17 +255,53 @@ def rule_based_estimate(query: str, fallback_note: str | None = None) -> QueryEs
     )
 
 
-class ComplexityEstimator:
-    """Classifies each query using the small LLM with automatic rule-based fallback."""
+def _is_clear_case(query: str, est: QueryEstimate) -> bool:
+    """Return True when rule-based signals are unambiguous and need no LLM estimator call."""
+    q = query.strip()
+    words = q.split()
+    if q.count("?") > 1 or len(words) >= 28:
+        return False
 
-    def __init__(self, llm_client: GroqLLMClient | None = None, use_llm: bool = True) -> None:
+    # Clear greeting / helpdesk meta-inquiry
+    if (
+        not est.needs_retrieval
+        and not est.needs_calculator
+        and est.risk == "low"
+        and len(words) <= 10
+        and bool(_GREETING_OR_META_RE.search(q))
+    ):
+        return True
+
+    # Clear policy, calculation, or high-risk query matched by domain signals
+    return est.needs_retrieval or est.needs_calculator or est.risk == "high"
+
+
+class ComplexityEstimator:
+    """Classifies clear queries with fast rules and ambiguous queries via small LLM."""
+
+    def __init__(
+        self,
+        llm_client: GroqLLMClient | None = None,
+        use_llm: bool = True,
+        mode: EstimatorMode | None = None,
+    ) -> None:
         self.llm_client = llm_client
-        self.use_llm = use_llm
+        if mode is not None:
+            self.mode: EstimatorMode = mode
+        else:
+            self.mode = "auto" if use_llm else "rule"
+        self.use_llm = self.mode != "rule"
 
     def estimate(self, query: str) -> QueryEstimate:
         """Return a QueryEstimate JSON structure for the input query."""
-        if not self.use_llm or self.llm_client is None:
+        if self.mode == "rule" or self.llm_client is None:
             return rule_based_estimate(query)
+
+        if self.mode == "auto":
+            rule_est = rule_based_estimate(query)
+            if _is_clear_case(query, rule_est):
+                rule_est.source = "rule_clear"
+                return rule_est
 
         messages = [
             {"role": "system", "content": ESTIMATOR_SYSTEM_PROMPT},
@@ -241,6 +321,7 @@ class ComplexityEstimator:
             fallback = rule_based_estimate(query, fallback_note=note)
             fallback.estimator_tokens = resp.total_tokens
             fallback.estimator_latency_ms = resp.latency_ms
+            fallback.estimator_retry_wait_ms = resp.retry_wait_ms
             fallback.estimator_cost_usd = resp.cost_usd
             return fallback
 
@@ -260,11 +341,13 @@ class ComplexityEstimator:
                 source="llm",
                 estimator_tokens=resp.total_tokens,
                 estimator_latency_ms=resp.latency_ms,
+                estimator_retry_wait_ms=resp.retry_wait_ms,
                 estimator_cost_usd=resp.cost_usd,
             )
         except Exception as exc:  # noqa: BLE001
             fallback = rule_based_estimate(query, fallback_note=str(exc))
             fallback.estimator_tokens = resp.total_tokens
             fallback.estimator_latency_ms = resp.latency_ms
+            fallback.estimator_retry_wait_ms = resp.retry_wait_ms
             fallback.estimator_cost_usd = resp.cost_usd
             return fallback

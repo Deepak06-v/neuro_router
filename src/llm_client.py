@@ -33,6 +33,7 @@ class ModelResponse:
     total_tokens: int
     latency_ms: float
     cost_usd: float
+    retry_wait_ms: float = 0.0
     reasoning: str | None = None
     error: str | None = None
     error_type: str | None = None
@@ -154,12 +155,15 @@ class GroqLLMClient:
             kwargs["response_format"] = response_format
 
         start_time = time.perf_counter()
+        total_sleep_s = 0.0
         last_exc: Exception | None = None
 
         for attempt in range(1, self.max_retries + 1):
             try:
                 completion = client.chat.completions.create(**kwargs)
-                elapsed_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
+                total_wall_ms = (time.perf_counter() - start_time) * 1000.0
+                retry_wait_ms = round(total_sleep_s * 1000.0, 2)
+                elapsed_ms = round(max(0.0, total_wall_ms - retry_wait_ms), 2)
 
                 choice = completion.choices[0]
                 message = choice.message
@@ -185,6 +189,7 @@ class GroqLLMClient:
                     total_tokens=total_tokens,
                     latency_ms=elapsed_ms,
                     cost_usd=cost_usd,
+                    retry_wait_ms=retry_wait_ms,
                     reasoning=reasoning,
                     attempts=attempt,
                 )
@@ -193,12 +198,16 @@ class GroqLLMClient:
                 if attempt < self.max_retries and self.retry_base_delay > 0:
                     backoff = self.retry_base_delay * (2 ** (attempt - 1))
                     jitter = random.uniform(0.0, 0.25 * backoff)
-                    time.sleep(backoff + jitter)
+                    wait_s = backoff + jitter
+                    time.sleep(wait_s)
+                    total_sleep_s += wait_s
             except Exception as exc:  # noqa: BLE001
                 last_exc = exc
                 break
 
-        elapsed_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
+        total_wall_ms = (time.perf_counter() - start_time) * 1000.0
+        retry_wait_ms = round(total_sleep_s * 1000.0, 2)
+        elapsed_ms = round(max(0.0, total_wall_ms - retry_wait_ms), 2)
         return ModelResponse(
             ok=False,
             text="",
@@ -209,6 +218,7 @@ class GroqLLMClient:
             total_tokens=0,
             latency_ms=elapsed_ms,
             cost_usd=0.0,
+            retry_wait_ms=retry_wait_ms,
             error=str(last_exc) if last_exc else "Unknown Groq API error",
             error_type=type(last_exc).__name__ if last_exc else "UnknownError",
             attempts=attempt if "attempt" in locals() else 1,

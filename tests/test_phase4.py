@@ -92,3 +92,13 @@ def test_streamlit_app_renders_cleanly_without_exceptions():
     at.run()
     assert not at.exception
     assert "NeuroRoute" in at.title[0].value
+
+
+def test_benchmark_button_disabled_on_public_deployment(monkeypatch):
+    monkeypatch.setenv("NEUROROUTE_PUBLIC_DEPLOYMENT", "true")
+    at = AppTest.from_file("app.py", default_timeout=15)
+    at.run()
+    assert not at.exception
+    eval_buttons = [b for b in at.button if b.key == "run_eval_btn"]
+    assert len(eval_buttons) == 1
+    assert eval_buttons[0].disabled is True

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from typing import Any
 
@@ -12,19 +13,45 @@ from src.retriever import PolicyRetriever
 from src.verifier import AnswerVerifier, compute_confidence
 
 
+def _matches_any_word(query_lower: str, keywords: tuple[str, ...]) -> bool:
+    return any(re.search(rf"\b{re.escape(kw)}\b", query_lower) for kw in keywords)
+
+
 def _choose_staff_office(query: str) -> str:
     q = query.lower()
-    if any(k in q for k in ("tuition", "refund", "payment", "bursar", "invoice")):
+    if _matches_any_word(q, ("tuition", "refund", "payment", "bursar", "invoice")):
         return "Bursar's Office (`bursar@sample-campus.edu`)"
-    if any(k in q for k in ("hostel", "dorm", "mess", "room", "curfew")):
+    if _matches_any_word(q, ("hostel", "dorm", "mess", "room", "curfew")):
         return "Housing & Hostel Office (`hostel-office@sample-campus.edu`)"
-    if any(k in q for k in ("exam", "attendance", "grade", "transcript", "medical appeal")):
+    if _matches_any_word(q, ("exam", "exams", "attendance", "grade", "transcript", "medical appeal")):
         return "Registrar & Examinations Office (`exams-registrar@sample-campus.edu`)"
-    if any(k in q for k in ("scholarship", "financial aid", "probation", "gpa")):
+    if _matches_any_word(q, ("scholarship", "financial aid", "probation", "gpa", "cgpa")):
         return "Financial Aid & Advising (`financial-aid@sample-campus.edu`)"
-    if any(k in q for k in ("library", "book", "study room")):
+    if _matches_any_word(q, ("library", "book", "books", "study room")):
         return "Library Desk (`library-desk@sample-campus.edu`)"
     return "Student Helpdesk Staff (Student Union Room 104, `helpdesk@sample-campus.edu`)"
+
+
+def _student_friendly_referral_reason(
+    *,
+    missing_info: bool,
+    weak_retrieval: bool,
+    budget_stopped: bool = False,
+) -> str:
+    if budget_stopped:
+        return (
+            "The automated check reached its safety processing budget before a complete "
+            "answer could be verified."
+        )
+    if missing_info or weak_retrieval:
+        return (
+            "Our current sample campus policy documents do not cover this specific rule, "
+            "service, or exception."
+        )
+    return (
+        "I could not verify a policy-backed answer with enough confidence, so a staff "
+        "member should confirm the official details for your situation."
+    )
 
 
 def build_staff_referral_message(query: str, reason: str, partial_answer: str = "") -> str:
@@ -64,6 +91,7 @@ class EscalationManager:
         total_tokens = 0
         total_cost = 0.0
         total_latency = 0.0
+        total_retry_wait = 0.0
 
         context["escalated"] = True
 
@@ -79,7 +107,11 @@ class EscalationManager:
             context["referred_to_staff"] = True
             context["final_answer"] = build_staff_referral_message(
                 query,
-                "Safety budget reached before further escalation could complete.",
+                _student_friendly_referral_reason(
+                    missing_info=False,
+                    weak_retrieval=False,
+                    budget_stopped=True,
+                ),
             )
             return {
                 "component": "escalation_budget_referral",
@@ -113,6 +145,7 @@ class EscalationManager:
             total_tokens += resp.total_tokens
             total_cost += resp.cost_usd
             total_latency += resp.latency_ms
+            total_retry_wait += resp.retry_wait_ms
 
             if resp.ok and resp.text:
                 context["draft_answer"] = resp.text
@@ -125,8 +158,12 @@ class EscalationManager:
                     query,
                     resp.text,
                     retrieval_docs=context.get("retrieval_docs"),
+                    retrieval_score=float(context.get("retrieval_score") or 0.0),
+                    needs_retrieval=bool(context["estimate"].needs_retrieval),
                     calc_result=context.get("calc_result"),
+                    calc_value=context.get("calc_value"),
                     risk="high",
+                    skip_llm_if_low_risk_passes=False,
                 )
                 context["verification"] = report.to_dict()
                 total_prompt += report.prompt_tokens
@@ -134,6 +171,7 @@ class EscalationManager:
                 total_tokens += report.total_tokens
                 total_cost += report.cost_usd
                 total_latency += report.latency_ms
+                total_retry_wait += report.retry_wait_ms
 
                 new_conf, new_breakdown = compute_confidence(context)
                 context["confidence"] = new_conf
@@ -143,13 +181,17 @@ class EscalationManager:
         # Step 3: If still below threshold (or unsupported), refer honestly to campus staff.
         verification = context.get("verification") or {}
         missing_info = bool(verification.get("missing_info", False))
+        weak_retrieval = (
+            bool(context["estimate"].needs_retrieval)
+            and float(context.get("retrieval_score") or 0.0) < 0.20
+        )
         if conf < self.budget.confidence_threshold or missing_info:
             context["referred_to_staff"] = True
-            reason = verification.get("reason") or (
-                f"Confidence after escalation ({conf:.2f}) remains below threshold "
-                f"({self.budget.confidence_threshold:.2f})."
+            friendly_reason = _student_friendly_referral_reason(
+                missing_info=missing_info,
+                weak_retrieval=weak_retrieval,
             )
-            context["final_answer"] = build_staff_referral_message(query, reason)
+            context["final_answer"] = build_staff_referral_message(query, friendly_reason)
             summary = f"Escalated to large model; still unsupported (conf={conf:.2f}) -> referred to staff."
         else:
             context["referred_to_staff"] = False
@@ -162,6 +204,7 @@ class EscalationManager:
             "total_tokens": total_tokens,
             "cost_usd": round(total_cost, 8),
             "latency_ms": round(total_latency, 2),
+            "retry_wait_ms": round(total_retry_wait, 2),
             "summary": summary,
         }
 

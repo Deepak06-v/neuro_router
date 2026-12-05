@@ -32,6 +32,7 @@ _INLINE_EXPR_RE = re.compile(r"(\(?\d+(?:\.\d+)?(?:\s*[\+\-\*/%]\s*\(?\d+(?:\.\d
 EXPRESSION_EXTRACTOR_PROMPT = """Extract a single pure arithmetic expression to answer the student's calculation question.
 Use ONLY numbers and operators (+, -, *, /, //, %, **, parentheses).
 If policy rules (such as grace periods, caps, percentages, or grade point values) are provided in the context, apply them accurately in the formula.
+Note: When a problem asks how many additional consecutive items/classes/points are needed to raise a current ratio or percentage to a target rate, remember that adding x items increases BOTH the numerator and the denominator: solve (current + x) / (total + x) = target_rate before writing the arithmetic expression.
 Return ONLY valid JSON:
 {"expression": "<math expression or null if insufficient numbers>", "explanation": "<1 short sentence>"}
 """
@@ -102,6 +103,7 @@ class CalculationOutput:
     tokens: int = 0
     cost_usd: float = 0.0
     latency_ms: float = 0.0
+    retry_wait_ms: float = 0.0
 
 
 class SafeCalculator:
@@ -144,6 +146,7 @@ class SafeCalculator:
         llm_tokens = 0
         llm_cost_usd = 0.0
         llm_latency_ms = 0.0
+        llm_retry_wait_ms = 0.0
         if self.llm_client is not None:
             context_lines = [f"Question: {query}"]
             if retrieval_docs:
@@ -160,8 +163,8 @@ class SafeCalculator:
                     {"role": "user", "content": "\n\n".join(context_lines)},
                 ],
                 temperature=0.0,
-                max_completion_tokens=300,
-                reasoning_effort="low",
+                max_completion_tokens=700,
+                reasoning_effort="medium",
                 response_format={"type": "json_object"},
             )
             llm_prompt_tokens = resp.prompt_tokens
@@ -169,6 +172,7 @@ class SafeCalculator:
             llm_tokens = resp.total_tokens
             llm_cost_usd = resp.cost_usd
             llm_latency_ms = resp.latency_ms
+            llm_retry_wait_ms = resp.retry_wait_ms
             if resp.ok and resp.text:
                 try:
                     data = json.loads(resp.text)
@@ -188,6 +192,7 @@ class SafeCalculator:
                             tokens=llm_tokens,
                             cost_usd=llm_cost_usd,
                             latency_ms=llm_latency_ms,
+                            retry_wait_ms=llm_retry_wait_ms,
                         )
                 except Exception:  # noqa: BLE001
                     pass
@@ -210,6 +215,7 @@ class SafeCalculator:
                     tokens=llm_tokens,
                     cost_usd=llm_cost_usd,
                     latency_ms=llm_latency_ms,
+                    retry_wait_ms=llm_retry_wait_ms,
                 )
             except UnsafeExpressionError as exc:
                 return CalculationOutput(
@@ -223,6 +229,7 @@ class SafeCalculator:
                     tokens=llm_tokens,
                     cost_usd=llm_cost_usd,
                     latency_ms=llm_latency_ms,
+                    retry_wait_ms=llm_retry_wait_ms,
                 )
 
         return CalculationOutput(
@@ -236,6 +243,7 @@ class SafeCalculator:
             tokens=llm_tokens,
             cost_usd=llm_cost_usd,
             latency_ms=llm_latency_ms,
+            retry_wait_ms=llm_retry_wait_ms,
         )
 
 
@@ -257,6 +265,7 @@ def make_calculate_handler(calculator: SafeCalculator):
             "total_tokens": out.tokens,
             "cost_usd": out.cost_usd,
             "latency_ms": out.latency_ms,
+            "retry_wait_ms": out.retry_wait_ms,
             "summary": out.formatted,
         }
 

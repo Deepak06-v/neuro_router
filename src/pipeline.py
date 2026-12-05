@@ -9,7 +9,7 @@ from config import BUDGET, SAMPLE_DOCS_DIR, BudgetConfig
 from src.adaptation import AdaptationEngine, AdaptationHint
 from src.calculator import SafeCalculator, make_calculate_handler
 from src.escalation import EscalationManager, make_escalate_handler
-from src.estimator import ComplexityEstimator
+from src.estimator import ComplexityEstimator, EstimatorMode
 from src.executor import GraphExecutor
 from src.llm_client import GroqLLMClient
 from src.planner import GraphPlanner
@@ -28,12 +28,17 @@ class NeuroRoutePipeline:
         docs_dir: Path = SAMPLE_DOCS_DIR,
         budget: BudgetConfig = BUDGET,
         use_llm_estimator: bool = True,
+        estimator_mode: EstimatorMode | None = None,
         storage: QueryStorage | None = None,
         adaptation_engine: AdaptationEngine | None = None,
     ) -> None:
         self.llm_client = llm_client or GroqLLMClient()
         self.budget = budget
-        self.estimator = ComplexityEstimator(self.llm_client, use_llm=use_llm_estimator)
+        self.estimator = ComplexityEstimator(
+            self.llm_client,
+            use_llm=use_llm_estimator,
+            mode=estimator_mode,
+        )
         self.planner = GraphPlanner()
         self.retriever = PolicyRetriever(docs_dir=docs_dir)
         self.calculator = SafeCalculator(self.llm_client)

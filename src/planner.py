@@ -24,7 +24,8 @@ class GraphPlanner:
         edges: list[GraphEdge] = []
         prep_node_ids: list[str] = []
 
-        # 1. Independent preparation tools (can fan-in to the synthesis model).
+        # 1. Sequential preparation tools: policy retrieval always precedes calculation
+        # so the calculator can apply retrieved policy rules (grace periods, thresholds, rates).
         if estimate.needs_retrieval:
             nodes.append(
                 GraphNode(
@@ -38,15 +39,22 @@ class GraphPlanner:
             prep_node_ids.append("retrieve")
 
         if estimate.needs_calculator:
+            calc_deps = ["retrieve"] if "retrieve" in prep_node_ids else []
             nodes.append(
                 GraphNode(
                     id="calculate",
                     kind="calculate",
                     label="Safe Calculator",
-                    depends_on=[],
-                    reason="Query requires numeric or arithmetic calculation.",
+                    depends_on=calc_deps,
+                    reason=(
+                        "Compute numeric result using retrieved policy rules."
+                        if calc_deps
+                        else "Query requires numeric or arithmetic calculation."
+                    ),
                 )
             )
+            for dep in calc_deps:
+                edges.append(GraphEdge(source=dep, target="calculate", condition="always"))
             prep_node_ids.append("calculate")
 
         # 2. Primary generator selection.
