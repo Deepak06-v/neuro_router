@@ -21,34 +21,69 @@ Analyze the student's query and return ONLY a valid JSON object with these exact
 - "reason": short 1-sentence explanation
 
 Guidelines:
-- Simple greetings, definitions, or general academic/study/email-writing advice (even if they mention words like "class", "course", "professor", or "exam") do NOT need retrieval unless asking for a specific university rule, fee, deadline, form, or eligibility threshold: complexity="low", risk="low", needs_retrieval=false.
+- ONLY clearly general greetings, definitions, or general academic/study/email-writing advice (e.g., study tips, time management, or how to write a polite email to a professor) may set needs_retrieval=false.
+- ANY question about a specific campus service, office, facility, process, application, form, or eligibility—including high-risk topics (appeals, legal clinic, probation, disciplinary, medical leave)—MUST set needs_retrieval=true.
 - Multi-part questions, policy comparisons, or conditional eligibility: complexity="medium" or "high".
-- Academic standing, disciplinary action, financial penalties, refunds, scholarships, medical leave, or appeals: risk="medium" or "high".
+- Academic standing, disciplinary action, financial penalties, refunds, scholarships, medical leave, legal/conduct matters, or appeals: risk="medium" or "high".
 """
 
-_RETRIEVAL_KEYWORDS = (
+_CAMPUS_SERVICE_OR_PROCESS_KEYWORDS = (
+    # Policies, rules, processes & eligibility
     "policy",
     "policies",
     "rule",
     "rules",
+    "regulation",
+    "regulations",
     "deadline",
+    "deadlines",
+    "apply",
+    "application",
+    "process",
+    "procedure",
+    "form",
+    "forms",
+    "submit",
+    "eligible",
+    "eligibility",
+    "qualify",
+    "requirement",
+    "requirements",
+    "minimum",
+    "maximum",
+    "allowed",
+    "permitted",
+    "retake",
+    "re-take",
+    "makeup",
+    "make-up",
+    "missed exam",
+    "re-evaluation",
+    "re-checking",
+    "condonation",
+    "probation",
+    "appeal",
+    "appeals",
+    "suspend",
+    "suspension",
+    "expel",
+    "expulsion",
+    "disciplinary",
+    "plagiarism",
+    "cheating",
+    "medical leave",
+    # Fees, aid, grades & academic records
     "fee",
     "fees",
     "fine",
     "fines",
     "tuition",
-    "hostel",
-    "dorm",
-    "mess",
-    "library",
-    "exam",
-    "exams",
-    "attendance",
-    "attended",
-    "scholarship",
     "refund",
-    "grade",
-    "grades",
+    "reimburse",
+    "reimbursement",
+    "scholarship",
+    "waiver",
+    "financial aid",
     "gpa",
     "cgpa",
     "credit",
@@ -56,75 +91,63 @@ _RETRIEVAL_KEYWORDS = (
     "drop",
     "withdraw",
     "withdrawal",
-    "admission",
     "transcript",
-    "id card",
-    "bus",
-    "cafeteria",
-    "discipline",
-    "appeal",
-    "medical leave",
-    "counseling",
-    "internship",
-    "graduation",
-    "registrar",
-    "bursar",
-    "condonation",
-    "probation",
-    "study room",
-    "borrow",
-    "overdue",
-    "curfew",
-    "dean",
-    "honors",
-    "plagiarism",
-    "re-evaluation",
-)
-
-_STRONG_POLICY_KEYWORDS = (
-    "policy",
-    "policies",
-    "rule",
-    "rules",
-    "deadline",
-    "fee",
-    "fees",
-    "fine",
-    "fines",
-    "tuition",
-    "hostel",
-    "library",
-    "scholarship",
-    "refund",
-    "condonation",
-    "probation",
-    "appeal",
-    "credit",
-    "credits",
+    "grade",
+    "grades",
     "attendance",
     "attended",
-    "withdraw",
-    "withdrawal",
-    "drop",
-    "transcript",
-    "registrar",
-    "bursar",
-    "curfew",
     "borrow",
     "overdue",
-    "re-evaluation",
-    "eligibility",
-    "requirement",
-    "minimum",
-    "maximum",
-    "allowed",
+    "curfew",
+    "permit",
+    "booking",
+    "reserve",
+    # Specific campus offices, facilities & services
+    "campus",
+    "student union",
+    "office",
+    "clinic",
+    "center",
+    "committee",
+    "board",
+    "department",
+    "registrar",
+    "bursar",
+    "warden",
+    "hostel",
+    "dorm",
+    "mess",
+    "library",
+    "study room",
+    "id card",
+    "bus",
+    "shuttle",
+    "cafeteria",
+    "parking",
+    "counseling",
+    "housing",
+    "legal",
+    "dean",
+    "honors",
+    "admission",
+    "graduation",
+    "internship",
+    "visa",
 )
 
-_ADVICE_OR_STUDY_RE = re.compile(
-    r"\b(tips?|advice|how should i|how do i|how to|prepare|write|draft|email|"
-    r"study|notes?|time[- ]management|focus|organize|tips for)\b",
+_RETRIEVAL_KEYWORDS = _CAMPUS_SERVICE_OR_PROCESS_KEYWORDS
+
+# Clearly general advice/communication phrases (never campus process/eligibility terms)
+_GENERAL_ADVICE_RE = re.compile(
+    r"\b(tips?|advice|time[- ]management|note[- ]taking|notes?|stay focused|"
+    r"formal email|write an email|draft an email|contacting a professor|"
+    r"study for|prepare a .*email|what does .* mean in general|"
+    r"difference between .* in general)\b",
     flags=re.IGNORECASE,
 )
+
+# Terms that mark a query as campus-specific/process-specific even if phrased as "how do I..."
+_STRONG_POLICY_KEYWORDS = _CAMPUS_SERVICE_OR_PROCESS_KEYWORDS
 
 _HIGH_RISK_KEYWORDS = (
     "appeal",
@@ -242,15 +265,30 @@ def _normalize_bool(value: Any, default: bool = False) -> bool:
     return default
 
 
+def is_campus_service_or_process_query(query: str) -> bool:
+    """Return True if query asks about a campus service, office, process, or eligibility."""
+    return _has_keyword(query.strip().lower(), _CAMPUS_SERVICE_OR_PROCESS_KEYWORDS)
+
+
 def rule_based_estimate(query: str, fallback_note: str | None = None) -> QueryEstimate:
     """Deterministic heuristic estimator used for clear cases or LLM fallback."""
     q = query.strip().lower()
     words = q.split()
 
-    has_advice_framing = bool(_ADVICE_OR_STUDY_RE.search(q))
-    has_strong_policy = _has_keyword(q, _STRONG_POLICY_KEYWORDS)
-    needs_retrieval = _has_keyword(q, _RETRIEVAL_KEYWORDS)
-    if has_advice_framing and not has_strong_policy:
+    has_general_advice = bool(_GENERAL_ADVICE_RE.search(q))
+    has_campus_or_process = _has_keyword(q, _CAMPUS_SERVICE_OR_PROCESS_KEYWORDS)
+
+    if _has_keyword(q, _HIGH_RISK_KEYWORDS):
+        risk: Level = "high"
+    elif _has_keyword(q, _MEDIUM_RISK_KEYWORDS):
+        risk = "medium"
+    else:
+        risk = "low"
+
+    # Any campus service, office, process, eligibility, or high/medium-risk query must retrieve.
+    # Only clearly general advice/greetings (with no campus/process keywords and low risk) may skip it.
+    needs_retrieval = has_campus_or_process or risk in ("medium", "high")
+    if has_general_advice and not has_campus_or_process and risk == "low":
         needs_retrieval = False
 
     has_math_expr = bool(_MATH_EXPR_RE.search(q))
@@ -261,30 +299,23 @@ def rule_based_estimate(query: str, fallback_note: str | None = None) -> QueryEs
         (has_calc_words or has_percent) and len(numbers_found) >= 1
     )
 
-    if _has_keyword(q, _HIGH_RISK_KEYWORDS):
-        risk: Level = "high"
-    elif _has_keyword(q, _MEDIUM_RISK_KEYWORDS):
-        risk = "medium"
-    else:
-        risk = "low"
-
     multi_clause = q.count("?") > 1 or " vs " in q or " compare " in q
     if risk == "high" or len(words) >= 28 or multi_clause:
         complexity: Level = "high"
-    elif needs_retrieval or needs_calculator or (len(words) >= 12 and not has_advice_framing):
+    elif needs_retrieval or needs_calculator or (len(words) >= 12 and not has_general_advice):
         complexity = "medium"
     else:
         complexity = "low"
 
     reasons: list[str] = []
     if needs_retrieval:
-        reasons.append("requires campus policy lookup")
+        reasons.append("requires campus policy/service lookup")
     if needs_calculator:
         reasons.append("requires numeric calculation")
     if risk != "low":
         reasons.append(f"{risk}-risk student topic")
     if not reasons:
-        reasons.append("general academic advice or short inquiry" if has_advice_framing else "short general inquiry")
+        reasons.append("general academic advice or short inquiry" if has_general_advice else "short general inquiry")
 
     reason_text = f"Rule-based estimate: {', '.join(reasons)}."
     if fallback_note:
@@ -307,14 +338,14 @@ def _is_clear_case(query: str, est: QueryEstimate) -> bool:
     if q.count("?") > 1 or len(words) >= 28:
         return False
 
-    # Clear greeting, helpdesk meta-inquiry, or general study/email advice without policy hooks
+    # Clear greeting, helpdesk meta-inquiry, or clearly general advice without campus/process hooks
     if not est.needs_retrieval and not est.needs_calculator and est.risk == "low":
         if len(words) <= 10 and bool(_GREETING_OR_META_RE.search(q)):
             return True
-        if bool(_ADVICE_OR_STUDY_RE.search(q)) and not _has_keyword(q.lower(), _STRONG_POLICY_KEYWORDS):
+        if bool(_GENERAL_ADVICE_RE.search(q)):
             return True
 
-    # Clear policy, calculation, or high-risk query matched by domain signals
+    # Clear campus service, policy, process, calculation, or high-risk query
     return est.needs_retrieval or est.needs_calculator or est.risk == "high"
 
 

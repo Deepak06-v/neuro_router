@@ -123,11 +123,22 @@ def test_general_study_and_email_advice_skips_policy_retrieval():
         assert est.risk == "low"
         assert est.source == "rule_clear"
 
-    # Policy-specific course/attendance questions still require retrieval
+    # Policy-specific course/attendance/service/process questions (including high-risk) must retrieve
     est_drop = rule_based_estimate("Can I drop a course in Week 2 for a tuition refund?")
     assert est_drop.needs_retrieval is True
     est_att = rule_based_estimate("What is the minimum attendance rule for final exams?")
     assert est_att.needs_retrieval is True
+
+    est_clinic = ComplexityEstimator(llm_client=_StubLLMClient([]), mode="auto").estimate(
+        "Can the Student Union legal clinic review my lease?"
+    )
+    assert est_clinic.needs_retrieval is True
+    assert est_clinic.risk == "high"
+
+    est_retake = ComplexityEstimator(llm_client=_StubLLMClient([]), mode="auto").estimate(
+        "How do I apply to re-take a missed exam?"
+    )
+    assert est_retake.needs_retrieval is True
 
 
 def test_auto_estimator_uses_rules_for_clear_and_llm_for_ambiguous():

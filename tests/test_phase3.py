@@ -177,6 +177,28 @@ def test_confidence_combines_verifier_retrieval_and_numeric_agreement():
     assert report.support_score == 0.0
     assert report.independent_agrees is False
 
+    # Campus-specific answer with no supporting retrieved text must not get high confidence
+    est_campus_unflagged = QueryEstimate("high", "high", False, False, "Legal clinic")
+    ctx_no_ret = {
+        "query": "Can the Student Union legal clinic review my lease?",
+        "estimate": est_campus_unflagged,
+        "primary_ok": True,
+        "draft_answer": "The Student Union legal clinic may offer brief guidance on your lease.",
+        "retrieval_docs": [],
+        "retrieval_score": 0.0,
+        "calc_value": None,
+        "verification": {
+            "supported": True,
+            "support_score": 0.95,
+            "independent_agrees": True,
+            "missing_info": False,
+            "contradictions": [],
+        },
+    }
+    conf_no_ret, bd_no_ret = compute_confidence(ctx_no_ret)
+    assert conf_no_ret <= 0.45
+    assert bd_no_ret["cap_reason"] == "no_supporting_retrieved_policy"
+
 
 def test_verifier_skips_llm_for_low_risk_passing_deterministic_checks():
     from src.verifier import AnswerVerifier

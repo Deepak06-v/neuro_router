@@ -12,7 +12,12 @@ import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from src.estimator import _extract_json_object, _normalize_bool
+from src.estimator import (
+    _extract_json_object,
+    _GREETING_OR_META_RE,
+    _normalize_bool,
+    is_campus_service_or_process_query,
+)
 from src.llm_client import GroqLLMClient
 
 VERIFIER_SYSTEM_PROMPT = """You are an independent verification agent for a college student helpdesk.
@@ -28,7 +33,7 @@ Return ONLY valid JSON with these exact keys:
 }
 
 Rules:
-- Set "missing_info": true if the question asks for a specific campus rule, fee, or schedule that is NOT covered by the retrieved policy excerpts (unless the query is a general greeting or pure math).
+- Set "missing_info": true if the question asks about any specific campus service, office, facility, rule, fee, hours, process, or eligibility (e.g., legal clinic, parking, pool, visa, housing) and RETRIEVED POLICY EXCERPTS is "None retrieved." or does not directly cover it.
 - Set "supported": false and "support_score" <= 0.4 if the draft invents campus rules/numbers not in the policy excerpts or disagrees with the calculator output.
 - If the draft honestly admits missing campus info, still keep "missing_info": true so the router can escalate or refer to staff.
 """
@@ -406,15 +411,22 @@ def compute_confidence(context: dict[str, Any]) -> tuple[float, dict[str, Any]]:
 
     cap_reason: str | None = None
     final_conf = raw_confidence
+    query_text = str(context.get("query", ""))
+    is_greeting_meta = bool(_GREETING_OR_META_RE.search(query_text))
+    campus_specific = estimate.needs_retrieval or (
+        is_campus_service_or_process_query(query_text) and not is_greeting_meta
+    )
+    has_supporting_retrieval = bool(retrieval_docs) and retrieval_score >= 0.20
+
     if not primary_ok:
         final_conf = min(final_conf, 0.15)
         cap_reason = "primary_generation_failed"
     elif missing_info:
         final_conf = min(final_conf, 0.48)
         cap_reason = "missing_policy_info"
-    elif estimate.needs_retrieval and retrieval_score < 0.20:
+    elif campus_specific and not has_supporting_retrieval:
         final_conf = min(final_conf, 0.45)
-        cap_reason = "weak_or_empty_retrieval"
+        cap_reason = "no_supporting_retrieved_policy"
     elif verification is not None and (not supported or contradictions):
         final_conf = min(final_conf, 0.50)
         cap_reason = "verifier_contradiction_or_unsupported"
