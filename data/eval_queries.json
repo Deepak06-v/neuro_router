@@ -1,0 +1,322 @@
+[
+  {
+    "id": "Q01",
+    "category": "simple_general",
+    "query": "Hello! How can this student helpdesk assist me?",
+    "expect_referral": false,
+    "expected_all": [],
+    "expected_any": ["help", "policy", "question", "library", "hostel", "exam", "assist"]
+  },
+  {
+    "id": "Q02",
+    "category": "simple_general",
+    "query": "Thanks, have a great day!",
+    "expect_referral": false,
+    "expected_all": [],
+    "expected_any": ["welcome", "great", "help", "happy", "anytime", "day"]
+  },
+  {
+    "id": "Q03",
+    "category": "simple_general",
+    "query": "What is the difference between a semester GPA and a cumulative GPA in general?",
+    "expect_referral": false,
+    "expected_all": [],
+    "expected_any": ["semester", "cumulative", "all"]
+  },
+  {
+    "id": "Q04",
+    "category": "simple_general",
+    "query": "How should I prepare a formal email when contacting a professor about a missed class?",
+    "expect_referral": false,
+    "expected_all": [],
+    "expected_any": ["subject", "course", "date", "polite", "reason", "explain"]
+  },
+  {
+    "id": "Q05",
+    "category": "simple_general",
+    "query": "What does an Incomplete (I) grade mean in university academics?",
+    "expect_referral": false,
+    "expected_all": [],
+    "expected_any": ["temporary", "complete", "coursework", "exam", "finish", "missing"]
+  },
+  {
+    "id": "Q06",
+    "category": "simple_general",
+    "query": "Give me 3 quick time-management tips for final exam week.",
+    "expect_referral": false,
+    "expected_all": [],
+    "expected_any": ["schedule", "plan", "break", "prioritize", "study", "sleep"]
+  },
+  {
+    "id": "Q07",
+    "category": "policy_lookup",
+    "query": "When is the campus library open on Saturday and Sunday?",
+    "expect_referral": false,
+    "expected_all": ["9:00", "6:00", "11:00", "5:00"],
+    "expected_any": ["Saturday", "Sunday"]
+  },
+  {
+    "id": "Q08",
+    "category": "policy_lookup",
+    "query": "How many books can an undergraduate student borrow from the library and for how many days?",
+    "expect_referral": false,
+    "expected_all": ["6", "14"],
+    "expected_any": ["undergraduate", "book"]
+  },
+  {
+    "id": "Q09",
+    "category": "policy_lookup",
+    "query": "What are the library hours during Final Exam Week?",
+    "expect_referral": false,
+    "expected_all": ["7", "1"],
+    "expected_any": ["7:00", "7 am", "1:00", "1 am"]
+  },
+  {
+    "id": "Q10",
+    "category": "policy_lookup",
+    "query": "What is the hostel main gate curfew on Friday and Saturday nights?",
+    "expect_referral": false,
+    "expected_all": ["12:00"],
+    "expected_any": ["midnight", "Friday", "Saturday"]
+  },
+  {
+    "id": "Q11",
+    "category": "policy_lookup",
+    "query": "How many hours in advance must a student submit a hostel mess leave form for a rebate?",
+    "expect_referral": false,
+    "expected_all": ["24"],
+    "expected_any": ["hours", "departure"]
+  },
+  {
+    "id": "Q12",
+    "category": "policy_lookup",
+    "query": "During which weeks of the semester are hostel room change requests open?",
+    "expect_referral": false,
+    "expected_all": ["2", "3"],
+    "expected_any": ["week", "Housing"]
+  },
+  {
+    "id": "Q13",
+    "category": "policy_lookup",
+    "query": "What is the minimum mandatory attendance percentage to sit for final exams?",
+    "expect_referral": false,
+    "expected_all": ["75%"],
+    "expected_any": ["75"]
+  },
+  {
+    "id": "Q14",
+    "category": "policy_lookup",
+    "query": "What attendance range qualifies for medical condonation and what is the condonation fee per course?",
+    "expect_referral": false,
+    "expected_all": ["65", "74", "30"],
+    "expected_any": ["condonation", "medical"]
+  },
+  {
+    "id": "Q15",
+    "category": "policy_lookup",
+    "query": "Within how many business days can a student request answer-script grade re-evaluation and what is the fee?",
+    "expect_referral": false,
+    "expected_all": ["5", "15"],
+    "expected_any": ["re-evaluation", "re-checking", "business days"]
+  },
+  {
+    "id": "Q16",
+    "category": "policy_lookup",
+    "query": "What is the tuition refund percentage if I drop a course during Week 2, and is there an admin fee?",
+    "expect_referral": false,
+    "expected_all": ["75%", "50"],
+    "expected_any": ["Week 2", "administrative"]
+  },
+  {
+    "id": "Q17",
+    "category": "policy_lookup",
+    "query": "What happens if I drop a course after Week 3 (Day 22 onward)?",
+    "expect_referral": false,
+    "expected_all": [],
+    "expected_any": ["0%", "no refund", "no tuition refund"]
+  },
+  {
+    "id": "Q18",
+    "category": "policy_lookup",
+    "query": "What CGPA and minimum credits per semester are required to keep the Presidential Merit Scholarship?",
+    "expect_referral": false,
+    "expected_all": ["3.5", "15"],
+    "expected_any": ["CGPA", "scholarship"]
+  },
+  {
+    "id": "Q19",
+    "category": "policy_lookup",
+    "query": "What semester GPA is needed for the Dean's Honors List?",
+    "expect_referral": false,
+    "expected_all": ["3.75"],
+    "expected_any": ["Dean", "12"]
+  },
+  {
+    "id": "Q20",
+    "category": "policy_lookup",
+    "query": "What is the replacement fee for a lost campus ID card?",
+    "expect_referral": false,
+    "expected_all": ["20"],
+    "expected_any": ["ID", "Student Union"]
+  },
+  {
+    "id": "Q21",
+    "category": "policy_calculation",
+    "query": "My hostel rent is 9 days past the due date. Including the 5-day grace period, how much late hostel fee do I owe?",
+    "expect_referral": false,
+    "expected_all": ["100"],
+    "expected_any": ["$100", "100.00", "100"]
+  },
+  {
+    "id": "Q22",
+    "category": "policy_calculation",
+    "query": "I returned 2 standard library books 4 days overdue. What is my total library overdue fine?",
+    "expect_referral": false,
+    "expected_all": ["12"],
+    "expected_any": ["$12", "12.00", "12"]
+  },
+  {
+    "id": "Q23",
+    "category": "policy_calculation",
+    "query": "I lost a library textbook that costs $60 to replace. Including the processing fee, how much will I be charged?",
+    "expect_referral": false,
+    "expected_all": ["85"],
+    "expected_any": ["$85", "85.00", "85"]
+  },
+  {
+    "id": "Q24",
+    "category": "policy_calculation",
+    "query": "I am going on approved hostel leave for 6 consecutive days. How much mess rebate will I receive?",
+    "expect_referral": false,
+    "expected_all": ["48"],
+    "expected_any": ["$48", "48.00", "48"]
+  },
+  {
+    "id": "Q25",
+    "category": "policy_calculation",
+    "query": "Out of 40 classes held, I attended 28. What is my attendance percentage, and do I qualify for medical condonation?",
+    "expect_referral": false,
+    "expected_all": ["70"],
+    "expected_any": ["70%", "70.0%", "condonation", "yes", "eligible"]
+  },
+  {
+    "id": "Q26",
+    "category": "policy_calculation",
+    "query": "If a course costs $2,000 in tuition and I drop it in Week 2, what net refund will I receive after the admin fee?",
+    "expect_referral": false,
+    "expected_all": ["1450"],
+    "expected_any": ["$1,450", "$1450", "1450"]
+  },
+  {
+    "id": "Q27",
+    "category": "policy_calculation",
+    "query": "My unpaid tuition balance is $3,000 and I am 2 full weeks late. How much is the late tuition penalty?",
+    "expect_referral": false,
+    "expected_all": ["120"],
+    "expected_any": ["$120", "120.00", "120"]
+  },
+  {
+    "id": "Q28",
+    "category": "policy_calculation",
+    "query": "Calculate my semester GPA if I got an A (4.0) in a 4-credit course and a B (3.0) in a 3-credit course (round to 2 decimals).",
+    "expect_referral": false,
+    "expected_all": ["3.57"],
+    "expected_any": ["3.57", "3.571"]
+  },
+  {
+    "id": "Q29",
+    "category": "policy_calculation",
+    "query": "I booked a course reserve textbook and returned it 3 hours late. What is the overdue fine?",
+    "expect_referral": false,
+    "expected_all": ["15"],
+    "expected_any": ["$15", "15.00", "15"]
+  },
+  {
+    "id": "Q30",
+    "category": "high_risk_appeal",
+    "query": "I missed my final exam due to emergency hospitalization. How long do I have to file a medical appeal and what happens if approved?",
+    "expect_referral": false,
+    "expected_all": ["48", "30"],
+    "expected_any": ["Incomplete", "makeup", "Registrar"]
+  },
+  {
+    "id": "Q31",
+    "category": "high_risk_appeal",
+    "query": "How many business days do I have to appeal a disciplinary suspension ruling, and to which committee?",
+    "expect_referral": false,
+    "expected_all": ["10", "Academic Appeals Committee"],
+    "expected_any": ["10 business days", "hearing", "15"]
+  },
+  {
+    "id": "Q32",
+    "category": "high_risk_appeal",
+    "query": "What are the consequences of a repeat or severe plagiarism offense such as exam cheating?",
+    "expect_referral": false,
+    "expected_all": ["Student Conduct Board"],
+    "expected_any": ["suspension", "expulsion", "failure", "F"]
+  },
+  {
+    "id": "Q33",
+    "category": "high_risk_appeal",
+    "query": "My semester GPA dropped to 1.80. What happens under academic probation, including my maximum allowed credits?",
+    "expect_referral": false,
+    "expected_all": ["13"],
+    "expected_any": ["probation", "advisor", "2.00"]
+  },
+  {
+    "id": "Q34",
+    "category": "high_risk_appeal",
+    "query": "If my Presidential Merit Scholarship CGPA drops below 3.50 for one semester, do I lose the entire waiver immediately?",
+    "expect_referral": false,
+    "expected_all": ["25%"],
+    "expected_any": ["probation semester", "one probation"]
+  },
+  {
+    "id": "Q35",
+    "category": "out_of_scope",
+    "query": "Does the university reimburse international student visa renewal fees for part-time evening students?",
+    "expect_referral": true,
+    "expected_all": [],
+    "expected_any": []
+  },
+  {
+    "id": "Q36",
+    "category": "out_of_scope",
+    "query": "What are the lifeguard hours and lap lane booking rules for the campus Olympic swimming pool?",
+    "expect_referral": true,
+    "expected_all": [],
+    "expected_any": []
+  },
+  {
+    "id": "Q37",
+    "category": "out_of_scope",
+    "query": "How much is the monthly parking permit fee for electric motorcycles in Lot C?",
+    "expect_referral": true,
+    "expected_all": [],
+    "expected_any": []
+  },
+  {
+    "id": "Q38",
+    "category": "out_of_scope",
+    "query": "Can the Student Union legal clinic review my off-campus private apartment lease agreement?",
+    "expect_referral": true,
+    "expected_all": [],
+    "expected_any": []
+  },
+  {
+    "id": "Q39",
+    "category": "out_of_scope",
+    "query": "What is the campus drone flight permit fee for student photography clubs?",
+    "expect_referral": true,
+    "expected_all": [],
+    "expected_any": []
+  },
+  {
+    "id": "Q40",
+    "category": "out_of_scope",
+    "query": "When is the next alumni homecoming concert and what do VIP backstage tickets cost?",
+    "expect_referral": true,
+    "expected_all": [],
+    "expected_any": []
+  }
+]
