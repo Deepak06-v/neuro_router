@@ -112,6 +112,24 @@ def test_rule_based_estimator_handles_trivial_and_attendance_streak_queries():
     assert est_att.needs_calculator is True
 
 
+def test_general_study_and_email_advice_skips_policy_retrieval():
+    for q in [
+        "How should I prepare a formal email when contacting a professor about a missed class?",
+        "How can I take better notes during a fast-paced lecture course?",
+        "Give me 3 quick time-management tips to study for final exams.",
+    ]:
+        est = ComplexityEstimator(llm_client=_StubLLMClient([]), mode="auto").estimate(q)
+        assert est.needs_retrieval is False
+        assert est.risk == "low"
+        assert est.source == "rule_clear"
+
+    # Policy-specific course/attendance questions still require retrieval
+    est_drop = rule_based_estimate("Can I drop a course in Week 2 for a tuition refund?")
+    assert est_drop.needs_retrieval is True
+    est_att = rule_based_estimate("What is the minimum attendance rule for final exams?")
+    assert est_att.needs_retrieval is True
+
+
 def test_auto_estimator_uses_rules_for_clear_and_llm_for_ambiguous():
     # Clear case should not consume an LLM call
     stub_clear = _StubLLMClient([])

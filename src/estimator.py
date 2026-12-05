@@ -21,7 +21,7 @@ Analyze the student's query and return ONLY a valid JSON object with these exact
 - "reason": short 1-sentence explanation
 
 Guidelines:
-- Simple greetings, definitions, or single-fact general questions: complexity="low", risk="low".
+- Simple greetings, definitions, or general academic/study/email-writing advice (even if they mention words like "class", "course", "professor", or "exam") do NOT need retrieval unless asking for a specific university rule, fee, deadline, form, or eligibility threshold: complexity="low", risk="low", needs_retrieval=false.
 - Multi-part questions, policy comparisons, or conditional eligibility: complexity="medium" or "high".
 - Academic standing, disciplinary action, financial penalties, refunds, scholarships, medical leave, or appeals: risk="medium" or "high".
 """
@@ -45,10 +45,6 @@ _RETRIEVAL_KEYWORDS = (
     "exams",
     "attendance",
     "attended",
-    "class",
-    "classes",
-    "course",
-    "courses",
     "scholarship",
     "refund",
     "grade",
@@ -83,6 +79,51 @@ _RETRIEVAL_KEYWORDS = (
     "honors",
     "plagiarism",
     "re-evaluation",
+)
+
+_STRONG_POLICY_KEYWORDS = (
+    "policy",
+    "policies",
+    "rule",
+    "rules",
+    "deadline",
+    "fee",
+    "fees",
+    "fine",
+    "fines",
+    "tuition",
+    "hostel",
+    "library",
+    "scholarship",
+    "refund",
+    "condonation",
+    "probation",
+    "appeal",
+    "credit",
+    "credits",
+    "attendance",
+    "attended",
+    "withdraw",
+    "withdrawal",
+    "drop",
+    "transcript",
+    "registrar",
+    "bursar",
+    "curfew",
+    "borrow",
+    "overdue",
+    "re-evaluation",
+    "eligibility",
+    "requirement",
+    "minimum",
+    "maximum",
+    "allowed",
+)
+
+_ADVICE_OR_STUDY_RE = re.compile(
+    r"\b(tips?|advice|how should i|how do i|how to|prepare|write|draft|email|"
+    r"study|notes?|time[- ]management|focus|organize|tips for)\b",
+    flags=re.IGNORECASE,
 )
 
 _HIGH_RISK_KEYWORDS = (
@@ -206,7 +247,11 @@ def rule_based_estimate(query: str, fallback_note: str | None = None) -> QueryEs
     q = query.strip().lower()
     words = q.split()
 
+    has_advice_framing = bool(_ADVICE_OR_STUDY_RE.search(q))
+    has_strong_policy = _has_keyword(q, _STRONG_POLICY_KEYWORDS)
     needs_retrieval = _has_keyword(q, _RETRIEVAL_KEYWORDS)
+    if has_advice_framing and not has_strong_policy:
+        needs_retrieval = False
 
     has_math_expr = bool(_MATH_EXPR_RE.search(q))
     has_percent = bool(_PERCENT_NUM_RE.search(q))
@@ -226,7 +271,7 @@ def rule_based_estimate(query: str, fallback_note: str | None = None) -> QueryEs
     multi_clause = q.count("?") > 1 or " vs " in q or " compare " in q
     if risk == "high" or len(words) >= 28 or multi_clause:
         complexity: Level = "high"
-    elif needs_retrieval or needs_calculator or len(words) >= 12:
+    elif needs_retrieval or needs_calculator or (len(words) >= 12 and not has_advice_framing):
         complexity = "medium"
     else:
         complexity = "low"
@@ -239,7 +284,7 @@ def rule_based_estimate(query: str, fallback_note: str | None = None) -> QueryEs
     if risk != "low":
         reasons.append(f"{risk}-risk student topic")
     if not reasons:
-        reasons.append("short general inquiry")
+        reasons.append("general academic advice or short inquiry" if has_advice_framing else "short general inquiry")
 
     reason_text = f"Rule-based estimate: {', '.join(reasons)}."
     if fallback_note:
@@ -262,15 +307,12 @@ def _is_clear_case(query: str, est: QueryEstimate) -> bool:
     if q.count("?") > 1 or len(words) >= 28:
         return False
 
-    # Clear greeting / helpdesk meta-inquiry
-    if (
-        not est.needs_retrieval
-        and not est.needs_calculator
-        and est.risk == "low"
-        and len(words) <= 10
-        and bool(_GREETING_OR_META_RE.search(q))
-    ):
-        return True
+    # Clear greeting, helpdesk meta-inquiry, or general study/email advice without policy hooks
+    if not est.needs_retrieval and not est.needs_calculator and est.risk == "low":
+        if len(words) <= 10 and bool(_GREETING_OR_META_RE.search(q)):
+            return True
+        if bool(_ADVICE_OR_STUDY_RE.search(q)) and not _has_keyword(q.lower(), _STRONG_POLICY_KEYWORDS):
+            return True
 
     # Clear policy, calculation, or high-risk query matched by domain signals
     return est.needs_retrieval or est.needs_calculator or est.risk == "high"

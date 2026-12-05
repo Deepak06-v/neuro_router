@@ -110,12 +110,59 @@ def _deterministic_agreement(
     return round(sum(signals) / len(signals), 4)
 
 
+_TIME_RE = re.compile(
+    r"\b(1[0-2]|0?[1-9])(?::([0-5]\d))?[\s\u202f\xa0]*(am|pm)\b",
+    flags=re.IGNORECASE,
+)
+_NUMBER_RE = re.compile(r"\$?[\s\u202f\xa0]*(\d[\d,]*(?:\.\d+)?)")
+_LIST_PREFIX_RE = re.compile(r"(?m)^\s*\d+\.\s+")
+
+
+def _extract_times_and_numbers(text: str) -> tuple[set[str], set[str]]:
+    """Extract normalized time tokens (e.g. '9:00 am' -> 't:9:00:am') and numbers."""
+    norm_text = (
+        text.replace("\u202f", " ")
+        .replace("\xa0", " ")
+        .replace("\u2013", "-")
+        .replace("\u2014", "-")
+    )
+    # Remove markdown numbered list prefixes ('1. ', '2. ') and citation markers ('[1]', '【1】').
+    cleaned = _LIST_PREFIX_RE.sub("", norm_text)
+    cleaned = re.sub(r"(?:\[\d+\]|【\d+】)", "", cleaned)
+
+    times: set[str] = set()
+    # Replace matched time spans before extracting standalone numbers so time digits aren't double-counted.
+    def _time_repl(match: re.Match[str]) -> str:
+        hour = int(match.group(1))
+        minute = match.group(2) or "00"
+        ampm = match.group(3).lower()
+        times.add(f"t:{hour}:{minute}:{ampm}")
+        return " "
+
+    without_times = _TIME_RE.sub(_time_repl, cleaned)
+
+    numbers: set[str] = set()
+    for match in _NUMBER_RE.finditer(without_times):
+        raw_num = match.group(1).replace(",", "")
+        try:
+            val = float(raw_num)
+        except ValueError:
+            continue
+        if val.is_integer():
+            numbers.add(str(int(val)))
+        else:
+            numbers.add(f"{val:.6f}".rstrip("0").rstrip("."))
+    return times, numbers
+
+
 def _passes_low_risk_deterministic_checks(
+    query: str,
     draft_answer: str,
     *,
     needs_retrieval: bool,
     retrieval_docs: list[dict[str, Any]],
     retrieval_score: float,
+    calc_result: str | None,
     calc_value: float | None,
 ) -> tuple[bool, float]:
     """Return (passed, support_score) for low-risk answers without calling LLM verifier."""
@@ -129,6 +176,21 @@ def _passes_low_risk_deterministic_checks(
         return False, 0.0
     if any(p in norm for p in _UNCERTAINTY_PHRASES):
         return False, 0.0
+
+    # Strict grounding check: every time or number in the answer must appear in
+    # the retrieved text, the student's query, or the calculator output.
+    if needs_retrieval or calc_value is not None or calc_result:
+        source_parts = [query, calc_result or ""]
+        source_parts.extend(str(doc.get("title", "")) for doc in retrieval_docs)
+        source_parts.extend(str(doc.get("text", "")) for doc in retrieval_docs)
+        source_blob = "\n".join(source_parts)
+
+        ans_times, ans_nums = _extract_times_and_numbers(draft_answer)
+        src_times, src_nums = _extract_times_and_numbers(source_blob)
+        if not ans_times.issubset(src_times):
+            return False, 0.0
+        if not ans_nums.issubset(src_nums):
+            return False, 0.0
 
     det_agree = _deterministic_agreement(draft_answer, retrieval_docs, calc_value)
 
@@ -185,10 +247,12 @@ class AnswerVerifier:
 
         if risk == "low" and skip_llm_if_low_risk_passes:
             passed, det_score = _passes_low_risk_deterministic_checks(
+                query,
                 draft_answer,
                 needs_retrieval=needs_retrieval,
                 retrieval_docs=docs,
                 retrieval_score=retrieval_score,
+                calc_result=calc_result,
                 calc_value=calc_value,
             )
             if passed:

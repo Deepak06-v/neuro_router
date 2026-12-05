@@ -183,10 +183,13 @@ def test_verifier_skips_llm_for_low_risk_passing_deterministic_checks():
 
     stub = _QueuedStubLLM([])
     report = AnswerVerifier(stub).verify(
-        "What are library hours on Saturday?",
-        "Per Library Services Policy, Saturday hours are 9:00 AM to 6:00 PM.",
+        "What are library hours on Saturday and overdue fine?",
+        "Per Library Services Policy, Saturday hours are 9 AM to 6 PM and overdue fine is $1.5 per day.",
         retrieval_docs=[
-            {"title": "Library Services Policy", "text": "Saturday: 9:00 AM to 6:00 PM."}
+            {
+                "title": "Library Services Policy",
+                "text": "Saturday: 9:00 AM to 6:00 PM. Overdue fine: $1.50 per day.",
+            }
         ],
         retrieval_score=0.62,
         needs_retrieval=True,
@@ -195,6 +198,50 @@ def test_verifier_skips_llm_for_low_risk_passing_deterministic_checks():
     assert report.supported is True
     assert report.verifier_model == "deterministic_checks"
     assert len(stub.calls) == 0
+
+
+def test_verifier_fails_deterministic_check_on_ungrounded_time_and_calls_llm():
+    from src.verifier import AnswerVerifier, _passes_low_risk_deterministic_checks
+
+    docs = [{"title": "Library Services Policy", "text": "Saturday: 9:00 AM to 6:00 PM."}]
+    passed, _ = _passes_low_risk_deterministic_checks(
+        "When is the library open on Saturday?",
+        "The library is open Saturday 2:00 AM to 3:00 AM.",
+        needs_retrieval=True,
+        retrieval_docs=docs,
+        retrieval_score=0.70,
+        calc_result=None,
+        calc_value=None,
+    )
+    assert passed is False
+
+    stub = _QueuedStubLLM(
+        [
+            _resp(
+                json.dumps(
+                    {
+                        "supported": False,
+                        "support_score": 0.1,
+                        "independent_agrees": False,
+                        "missing_info": False,
+                        "contradictions": ["Saturday hours are 9:00 AM to 6:00 PM, not 2:00 AM to 3:00 AM."],
+                        "reason": "Wrong hours.",
+                    }
+                )
+            )
+        ]
+    )
+    report = AnswerVerifier(stub).verify(
+        "When is the library open on Saturday?",
+        "The library is open Saturday 2:00 AM to 3:00 AM.",
+        retrieval_docs=docs,
+        retrieval_score=0.70,
+        needs_retrieval=True,
+        risk="low",
+    )
+    assert len(stub.calls) == 1
+    assert report.supported is False
+    assert report.verifier_model != "deterministic_checks"
 
 
 def test_choose_staff_office_matches_whole_words():

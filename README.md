@@ -48,7 +48,7 @@ flowchart TD
 2. **Dynamic DAG Planner (`src/planner.py`):** Builds a query-specific DAG from complexity, risk, retrieval, calculation, and adaptation signals rather than picking from 3 fixed routes. Whenever both retrieval and calculation are required, it adds a `retrieve -> calculate` dependency so policy rules load before math runs.
 3. **Local Hybrid Retriever (`src/retriever.py`):** Combines BM25 Okapi, `scikit-learn` TF-IDF cosine similarity, and query-token coverage weighting over 6 clearly labeled sample policy files.
 4. **Safe AST Calculator (`src/calculator.py`):** Evaluates arithmetic strictly via Python's `ast` module (never `eval()` or `exec()`), blocking imports, function calls, attribute access, division by zero, and oversized exponents.
-5. **Tiered Verifier & Multi-Signal Confidence (`src/verifier.py`):** Skips the LLM verifier call for low-risk answers that pass deterministic grounding/numeric checks; runs the LLM verifier for medium/high-risk or uncertain answers. Confidence combines active signals (`verifier_support`, `retrieval_signal`, `answer_agreement`)—never relying on model self-rating alone—with hard caps when information is missing or contradicted.
+5. **Tiered Verifier & Multi-Signal Confidence (`src/verifier.py`):** Skips the LLM verifier call for low-risk answers only when deterministic grounding, uncertainty/hedging checks, and strict normalized number/time checks (`9:00 AM` vs `9 AM`, `$1.50` vs `$1.5`) all pass against the retrieved text, query, or calculator output; otherwise invokes the LLM verifier. Confidence combines active signals (`verifier_support`, `retrieval_signal`, `answer_agreement`)—never relying on model self-rating alone—with hard caps when information is missing or contradicted.
 6. **Budgeted Escalation & Staff Referral (`src/executor.py`, `src/escalation.py`):** Enforces `max_steps`, `max_cost_usd`, and `max_time_seconds` before each step; escalates low-confidence small-model drafts to `openai/gpt-oss-120b`; matches campus offices by whole-word boundaries; and gives student-friendly staff referrals when unsupported.
 7. **SQLite Logging & Adaptation (`src/storage.py`, `src/adaptation.py`):** Logs every query's path, tokens, model latency, retry wait time, cost, and user feedback (`👍` / `👎`) in `neuroroute.db`, routing future similar queries straight to the large model with a stricter confidence threshold.
 8. **Streamlit UI (`app.py`, `src/ui_helpers.py`):** Interactive student chat, color-coded SVG decision graph, estimator/confidence explanations, SQLite history dashboard with Altair charts, evaluation benchmark view (automatically disabled on public deployments), and sample policy browser.
@@ -77,7 +77,7 @@ flowchart TD
 | [app.py](app.py) | 4-tab Streamlit application (Chat + Graph, History, Evaluation & Adaptation, Sample Policies). |
 | [data/sample_policies/](data/sample_policies/) | 6 synthetic sample campus policy markdown documents. |
 | [data/eval_queries.json](data/eval_queries.json) | 40 labelled evaluation queries across 5 categories. |
-| [tests/](tests/) | 41 automated unit and Streamlit UI tests covering routing, calculator safety, escalation, retry timing, public UI guardrails, and adaptation. |
+| [tests/](tests/) | 43 automated unit and Streamlit UI tests covering routing, calculator safety, numeric/time verifier checks, escalation, retry timing, public UI guardrails, and adaptation. |
 
 ---
 
@@ -89,17 +89,21 @@ Results saved in [data/eval_results.json](data/eval_results.json) and plotted be
 
 | Metric | NeuroRoute | Always-Large Baseline | Comparison |
 | :--- | :---: | :---: | :--- |
-| **Overall Accuracy** | **39 / 40 (97.5%)** | **40 / 40 (100.0%)** | **-2.5%** (0 API errors on both; `Q04` triggered a conservative staff referral) |
-| **Policy Lookup (14 queries)** | **14 / 14 (100.0%)** | **14 / 14 (100.0%)** | **32.6% cheaper** (`$0.002712` vs `$0.004026`) & faster (`683.94 ms` vs `717.92 ms`) |
-| **Simple General (6 queries)** | **5 / 6 (83.3%)** | **6 / 6 (100.0%)** | **28.4% cheaper** (`$0.002025` vs `$0.002827`) & faster (`1,386.48 ms` vs `1,479.81 ms`) |
-| **Total Cost (all 40 queries)** | **\$0.017865** | **\$0.013793** | **-29.52%** (higher total cost due to multi-step calc, high-risk verification & 120B escalation) |
-| **Avg Model Latency (excl. retries)** | **1,410.44 ms** | **926.44 ms** | **-52.24%** (median `1,153.85 ms` vs `813.45 ms`) |
-| **Avg Retry Wait (rate-limit sleep)** | **1,618.45 ms** | **499.43 ms** | Tracked separately from model execution latency (`64,738 ms` vs `19,977 ms` total) |
-| **Escalation / Staff Referral** | **20.0% / 17.5%** | *N/A* | Caught 6/6 out-of-scope queries; 1 false-positive referral on `Q04` |
+| **Overall Accuracy** | **39 / 40 (97.5%)** | **40 / 40 (100.0%)** | **-2.5%** (0 API errors on both; `Q38` missed out-of-scope referral) |
+| **Simple General (6 queries)** | **6 / 6 (100.0%)** | **6 / 6 (100.0%)** | **69.9% cheaper** (`$0.000723` vs `$0.002402`) & **26.8% faster** (`832.57 ms` vs `1,137.41 ms`) |
+| **Policy Lookup (14 queries)** | **14 / 14 (100.0%)** | **14 / 14 (100.0%)** | **33.8% cheaper** (`$0.002711` vs `$0.004095`), `810.01 ms` vs `750.00 ms` |
+| **Policy Calculation (9 queries)** | **9 / 9 (100.0%)** | **9 / 9 (100.0%)** | Equal accuracy; `$0.003713` vs `$0.003119` (`1,477.66 ms` vs `862.13 ms`) |
+| **High-Risk Appeal (5 queries)** | **5 / 5 (100.0%)** | **5 / 5 (100.0%)** | Equal accuracy; `$0.003588` vs `$0.001795` (`1,633.88 ms` vs `844.95 ms`) |
+| **Out of Scope (6 queries)** | **5 / 6 (83.3%)** | **6 / 6 (100.0%)** | `Q38` answered without retrieval (`$0.005685` vs `$0.001806`) |
+| **Total Cost (all 40 queries)** | **\$0.016420** | **\$0.013217** | **-24.23%** (higher overall cost due to calc extraction, high-risk verification & 120B escalation) |
+| **Avg Model Latency (excl. retries)** | **1,349.29 ms** | **855.11 ms** | **-57.79%** (median `1,182.11 ms` vs `824.84 ms`) |
+| **Avg Retry Wait (rate-limit sleep)** | **1,807.23 ms** | **166.28 ms** | Tracked separately from model execution latency (`72,289 ms` vs `6,651 ms` total) |
+| **Escalation / Staff Referral** | **12.5% / 12.5%** | *N/A* | Formal staff referrals on `Q35`–`Q37`, `Q39`, `Q40` |
 
 ### Honest Analysis of Trade-offs & Failure Mode
-- **Why NeuroRoute was cheaper & faster on 20/40 queries (`policy_lookup` + `simple_general`), yet costlier & slower overall:** Clear policy lookups and simple greetings skipped both the LLM estimator and LLM verifier (`rule_clear` + `deterministic_checks`), saving 28–33% cost on those categories. However, on `high_risk_appeal`, `policy_calculation`, and `out_of_scope` queries (where NeuroRoute ran calculator extraction, LLM verification, and 120B escalation), multiple sequential calls cost more tokens than a single `gpt-oss-120b` call (which on Groq is only ~2× the token price of `gpt-oss-20b`).
-- **Why `Q04` failed (`97.5%` vs `100.0%`):** On `Q04` (*"How should I prepare a formal email when contacting a professor about a missed class?"*), the LLM estimator flagged `needs_retrieval=True` (`"missed class"`), local policy retrieval scored `< 0.20`, and the confidence gate conservatively referred the user to staff instead of giving general email advice.
+- **Where NeuroRoute wins:** On the 20 `simple_general` + `policy_lookup` queries (half the benchmark), NeuroRoute achieved **100.0% accuracy** (`20/20`) while cutting cost by **47.2%** (`$0.003434` vs `$0.006497`)—including `Q04` (general email advice mentioning `"class"`), which previously triggered a false-positive policy referral and now resolves cleanly on the fast path (`704 ms`, `$0.00020`).
+- **Where Always-Large wins:** Across all 40 queries, NeuroRoute cost **24.23% more** (`$0.016420` vs `$0.013217`) and averaged **57.79% higher model latency** (`1,349.29 ms` vs `855.11 ms`) because Groq's `gpt-oss-120b` is only ~2× the token price of `gpt-oss-20b`, while calculation, high-risk, and out-of-scope queries trigger multi-call extraction, LLM verification, and 120B escalation.
+- **Why `Q38` failed (`97.5%` vs `100.0%`):** On `Q38` (*"Can the Student Union legal clinic review my off-campus private apartment lease agreement?"*), the rule estimator matched `"legal"` (`risk="high"`, `source="rule_clear"`) with `needs_retrieval=False`, so the router sent it straight to `generate_large` without retrieving campus policies; `120B` gave general advice instead of declining out-of-scope policy support. High-risk campus-service questions should also trigger policy retrieval so out-of-scope gaps are caught.
 
 ---
 
@@ -123,7 +127,7 @@ copy .env.example .env
 # Check that openai/gpt-oss-20b and openai/gpt-oss-120b work on your Groq account
 python scripts/verify_phase1.py
 
-# Run all 41 unit & Streamlit UI tests
+# Run all 43 unit & Streamlit UI tests
 python -m pytest -v
 
 # Run the 40-query evaluation benchmark (rate-limit paced)
@@ -150,7 +154,7 @@ python -m streamlit run app.py
 ## Future Work (Explicitly Out of Scope for Hackathon Build)
 
 - **Vision & Audio Routing Nodes:** Adding OCR/multimodal receipt & transcript understanding (`vision`) and voice helpdesk transcription (`audio`) as gated DAG nodes was intentionally left out of scope for this text-only core build.
-- **Tuned Retrieval Thresholds for General Academic Advice:** Separating general study/email advice from strict campus-policy queries to prevent conservative referrals like `Q04`.
+- **High-Risk Policy Grounding:** Ensuring high-risk campus-service questions (such as legal-clinic queries like `Q38`) also trigger policy retrieval so out-of-scope gaps are caught before answering.
 - **Persistent Vector Store & Staff Ticketing Webhook:** Replacing sample markdown files with live campus SIS connectors and forwarding staff referrals directly to a helpdesk ticket queue.
 
 ---
@@ -161,4 +165,4 @@ python -m streamlit run app.py
 - **Language Models:** `openai/gpt-oss-20b` (small routing/estimation/drafting/verification model) and `openai/gpt-oss-120b` (large reasoning/escalation & baseline model).
 - **Local Retrieval & ML Libraries:** `scikit-learn` (TF-IDF), custom pure-Python BM25 Okapi, `matplotlib`, `altair`, `pandas`, `streamlit`, `sqlite3`.
 - **Policy Data:** All 6 campus policy documents (`data/sample_policies/*.md`) and 40 benchmark queries (`data/eval_queries.json`) are synthetic sample data created for demonstration.
-- **AI Tools Used:** Built iteratively with **Antigravity** (Google DeepMind's agentic AI coding assistant powered by Gemini), with architecture review, live debugging, 41 automated tests, and 40 live Groq API benchmark runs executed and verified in this repository.
+- **AI Tools Used:** Built iteratively with **Antigravity** (Google DeepMind's agentic AI coding assistant powered by Gemini), with architecture review, live debugging, 43 automated tests, and 40 live Groq API benchmark runs executed and verified in this repository.

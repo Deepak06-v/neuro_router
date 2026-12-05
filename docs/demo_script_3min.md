@@ -37,7 +37,7 @@
 ## 2:20 – 3:00 | Real 40-Query Benchmark & Honest Takeaways (40s)
 - **Visual:** Switch to **Evaluation & Adaptation** tab showing the 40-query metrics, Altair comparison charts, and per-category table (or show `outputs/eval_comparison.png`). Notice the benchmark re-run button is automatically disabled on public deployments to protect API quota.
 - **Narration:**
-  > "Finally, we benchmarked NeuroRoute against an Always-Large RAG baseline across 40 labelled queries on live Groq APIs. On our 14 policy-lookup queries, NeuroRoute matched 100% accuracy while cutting cost by 32.6% and running faster. Overall across all 40 queries, NeuroRoute scored 97.5% vs 100% due to one conservative referral, with 1,410 ms average model latency vs 926 ms and 29.5% higher total cost from 120B escalation on high-risk and out-of-scope queries—which we report transparently. Vision and audio nodes are scoped as future work. Thank you!"
+  > "Finally, we benchmarked NeuroRoute against an Always-Large RAG baseline across 40 labelled queries on live Groq APIs. On our 20 simple and policy-lookup queries, NeuroRoute matched 100% accuracy while cutting cost by 47.2%. Overall across all 40 queries, NeuroRoute scored 97.5% vs 100% due to one high-risk query (`Q38`) skipping retrieval, with 1,349 ms average model latency vs 855 ms and 24.2% higher total cost from math extraction, verification, and 120B escalation—which we report transparently. Vision and audio nodes are scoped as future work. Thank you!"
 
 ---
 
@@ -45,4 +45,4 @@
 - **Why not just 3 fixed routes?** `GraphPlanner` composes nodes dynamically from complexity, risk, retrieval, calculation, and SQLite adaptation signals—and enforces `retrieve -> calculate` ordering whenever calculations depend on campus policies.
 - **How do you prevent calculator code injection?** `src/calculator.py` parses with `ast.parse(..., mode="eval")` and allows only numeric constants and arithmetic operators—zero `eval()` or `exec()`.
 - **How did you cut latency and cost without losing safety?** Clear queries use zero-cost rules (`rule_clear`), LLM estimation runs only on ambiguous queries, and low-risk answers that pass deterministic grounding/numeric checks skip the extra LLM verifier call (`deterministic_checks`).
-- **Why was overall cost higher than Always-Large in the 40-query test?** On Groq, `gpt-oss-120b` is only ~2× the price of `gpt-oss-20b`, while high-risk, calculation, and out-of-scope queries trigger extra verification or 120B escalation calls. On the 20 simple and policy-lookup queries, NeuroRoute already saved 28–33% cost.
+- **Why was overall cost higher than Always-Large in the 40-query test?** On Groq, `gpt-oss-120b` is only ~2× the price of `gpt-oss-20b`, while high-risk, calculation, and out-of-scope queries trigger extra verification or 120B escalation calls. On the 20 simple and policy-lookup queries, NeuroRoute already saved 47.2% cost (`$0.003434` vs `$0.006497`).
