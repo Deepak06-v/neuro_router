@@ -90,22 +90,69 @@ Results saved in [data/eval_results.json](data/eval_results.json) and plotted be
 
 | Metric | NeuroRoute | Always-Large Baseline | Comparison |
 | :--- | :---: | :---: | :--- |
-| **Overall Accuracy** | **31 / 40 (77.5%)** | **40 / 40 (100.0%)** | **-22.5%** (`error_count = 9` from Groq `200,000` TPD quota cap on `gpt-oss-20b`; **31/31 = 100.0%** on non-quota queries including `Q38`) |
-| **Simple General (6 queries)** | **6 / 6 (100.0%)** | **6 / 6 (100.0%)** | **64.1% cheaper** (`$0.000953` vs `$0.002654`) & **25.6% faster** (`1,049.14 ms` vs `1,410.16 ms`) |
-| **Policy Lookup (14 queries)** | **14 / 14 (100.0%)** | **14 / 14 (100.0%)** | **33.2% cheaper** (`$0.002696` vs `$0.004033`) & faster (`722.46 ms` vs `765.25 ms`) |
-| **Policy Calculation (9 queries)** | **6 / 9 (66.7%)** | **9 / 9 (100.0%)** | 3 queries (`Q27`–`Q29`) hit `gpt-oss-20b` TPD limit (`$0.003825` vs `$0.003153`) |
-| **High-Risk Appeal (5 queries)** | **4 / 5 (80.0%)** | **5 / 5 (100.0%)** | 1 query (`Q34`) hit `gpt-oss-20b` TPD limit (`$0.002761` vs `$0.001782`) |
-| **Out of Scope (6 queries)** | **1 / 6 (16.7%)** | **6 / 6 (100.0%)** | `Q38` passed via `120B` referral; `Q35`–`Q37`, `Q39`, `Q40` hit `gpt-oss-20b` TPD limit (`$0.004035` vs `$0.001856`) |
-| **Total Cost (all 40 queries)** | **\$0.014271** | **\$0.013477** | **-5.89%** (`49,075` vs `31,387` tokens across run) |
-| **Avg Model Latency (excl. retries)** | **1,277.15 ms** | **944.93 ms** | **-35.16%** (median `1,063.69 ms` vs `873.95 ms`) |
-| **Avg Retry Wait (rate-limit sleep)** | **5,841.51 ms** | **0.00 ms** | Tracked separately from model execution latency (`233,660 ms` total backoff on `20b`) |
-| **Escalation / Staff Referral** | **22.5% / 22.5%** | *N/A* | Includes graceful staff referrals on `Q38` and quota-capped queries |
+| **Overall Accuracy** | **40 / 40 (100.0%)** | **39 / 40 (97.5%)** | **+2.5%** (`error_count = 0` on both; Always-Large failed `Q38` out-of-scope refusal) |
+| **Simple General (6 queries)** | **6 / 6 (100.0%)** | **6 / 6 (100.0%)** | **37.9% cheaper** (`$0.001599` vs `$0.002574`); `1,563.09 ms` vs `1,175.89 ms` |
+| **Policy Lookup (14 queries)** | **14 / 14 (100.0%)** | **14 / 14 (100.0%)** | **34.8% cheaper** (`$0.002668` vs `$0.004094`) & **11.2% faster** (`793.60 ms` vs `894.12 ms`) |
+| **Policy Calculation (9 queries)** | **9 / 9 (100.0%)** | **9 / 9 (100.0%)** | Equal accuracy; `$0.003713` vs `$0.003132` (`1,933.62 ms` vs `920.83 ms`) |
+| **High-Risk Appeal (5 queries)** | **5 / 5 (100.0%)** | **5 / 5 (100.0%)** | Equal accuracy; `$0.003436` vs `$0.001792` (`2,116.40 ms` vs `1,028.82 ms`) |
+| **Out of Scope (6 queries)** | **6 / 6 (100.0%)** | **5 / 6 (83.3%)** | NeuroRoute caught all 6 (`Q35`–`Q40`); Always-Large failed `Q38` (`$0.005677` vs `$0.001848`) |
+| **Total Cost (all 40 queries)** | **\$0.017094** | **\$0.013439** | **-27.20%** (`65,654` vs `31,333` total tokens; `$0.000427` vs `$0.000336` avg) |
+| **Avg Model Latency (excl. retries)** | **1,669.35 ms** | **968.78 ms** | **-72.31%** (median `1,402.68 ms` vs `935.98 ms`) |
+| **Avg Retry Wait (rate-limit sleep)** | **1,804.23 ms** | **159.10 ms** | Tracked separately from model execution latency (`72,169.12 ms` vs `6,364.02 ms` total) |
+| **Escalation / Staff Referral** | **17.5% / 15.0%** | *N/A* | Escalated `Q03` and `Q35`–`Q40`; formal staff referrals on all 6 out-of-scope queries |
 
-### Honest Analysis of Trade-offs, Quota Limits & Quick-Check Limitation
-- **Where NeuroRoute wins:** On the 20 `simple_general` + `policy_lookup` queries (half the benchmark), NeuroRoute achieved **100.0% accuracy (20/20)** while cutting cost by **45.5%** (`$0.003649` vs `$0.006687`) and running faster (`820.5 ms` vs `958.7 ms` weighted avg). And with campus-service retrieval + missing-context confidence capping enabled, `Q38` (Student Union legal clinic) now retrieved policies, capped confidence at `0.48`, escalated, and referred cleanly to staff.
-- **Why overall NeuroRoute accuracy dropped to 77.5% (`error_count = 9`):** After multiple full 40-query runs on the same day, the free/on-demand Groq account hit the **200,000 tokens-per-day (TPD) cap on `openai/gpt-oss-20b`** starting at `Q27`. All 9 errors (`Q27`–`Q29`, `Q34`–`Q37`, `Q39`–`Q40`) were HTTP `429 rate_limit_exceeded` on `20b`, while `gpt-oss-120b` still had remaining daily quota (`always_large error_count = 0`). NeuroRoute handled all 9 quota errors gracefully without crashing.
-- **Quick-Check Limitation:** When `risk == "low"` and deterministic checks pass, NeuroRoute skips the LLM verifier. However, `_passes_low_risk_deterministic_checks()` only verifies that every number/time in the answer appears *somewhere* in the retrieved text, query, or calculator output—**it can mix up values that both appear in the documents** (e.g., swapping two different fees or two days' hours from the same section).
-- **Where Always-Large wins:** Higher reliability under `20b` daily quota saturation in this run (`100.0%` vs `77.5%`), lower avg model latency (`944.93 ms` vs `1,277.15 ms`), and slightly lower total token cost (`$0.013477` vs `$0.014271`).
+### Honest Analysis of Trade-offs & Quick-Check Limitation
+- **Where NeuroRoute wins:** NeuroRoute achieved **100.0% accuracy (40/40)** vs **97.5% (39/40)** for Always-Large—catching `Q38` (Student Union legal clinic) by forcing retrieval on campus-service queries, capping unsupported confidence at `0.48`, escalating, and referring cleanly to staff while Always-Large answered without declining. On the 20 `simple_general` + `policy_lookup` queries combined, NeuroRoute also cut cost by **36.0%** (`$0.004267` vs `$0.006668`) and ran faster on `policy_lookup` (`793.60 ms` vs `894.12 ms`).
+- **Where Always-Large wins:** Across all 40 queries, Always-Large had lower overall token cost (`$0.013439` vs `$0.017094`, `-27.20%`) and lower average model latency (`968.78 ms` vs `1,669.35 ms`, `-72.31%`). Because Groq's `gpt-oss-120b` is only ~2× the token price of `gpt-oss-20b`, running multiple sequential LLM calls for math extraction, medium/high-risk verification, and out-of-scope escalation costs more tokens and latency than a single `120B` RAG call on complex/out-of-scope categories.
+- **Quick-Check Limitation:** When `risk == "low"` and deterministic checks pass, NeuroRoute skips the LLM verifier. However, `_passes_low_risk_deterministic_checks()` only verifies that every number/time in the answer appears *somewhere* in the retrieved text, query, or calculator output—**it can mix up values that both appear in the documents** (e.g., swapping Saturday and Sunday hours from the same excerpt). Medium/high-risk queries and any ungrounded values always fall back to the LLM verifier.
+
+<details>
+<summary><strong>All 40 Query Results (from data/eval_results.json)</strong></summary>
+
+| ID | Category | NeuroRoute | Always-Large | NR Path | NR Latency (ms) | BL Latency (ms) | NR Cost ($) | BL Cost ($) |
+| :--- | :--- | :---: | :---: | :--- | ---: | ---: | ---: | ---: |
+| Q01 | simple_general | PASS | PASS | `estimator -> generate_small -> confidence_check` | 3158.16 | 1025.71 | $0.000057 | $0.000345 |
+| Q02 | simple_general | PASS | PASS | `estimator -> generate_small -> confidence_check` | 471.06 | 975.65 | $0.000044 | $0.000244 |
+| Q03 | simple_general | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check -> escalate` | 3517.69 | 1480.68 | $0.001031 | $0.000576 |
+| Q04 | simple_general | PASS | PASS | `estimator -> generate_small -> confidence_check` | 991.33 | 1440.33 | $0.000216 | $0.000546 |
+| Q05 | simple_general | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 629.61 | 1177.61 | $0.000161 | $0.000437 |
+| Q06 | simple_general | PASS | PASS | `estimator -> generate_small -> confidence_check` | 610.66 | 955.37 | $0.000090 | $0.000425 |
+| Q07 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 367.50 | 716.76 | $0.000127 | $0.000290 |
+| Q08 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 453.70 | 808.85 | $0.000114 | $0.000277 |
+| Q09 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 554.70 | 908.27 | $0.000115 | $0.000271 |
+| Q10 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 797.64 | 1146.57 | $0.000118 | $0.000290 |
+| Q11 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 563.16 | 706.74 | $0.000118 | $0.000278 |
+| Q12 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 763.95 | 824.89 | $0.000119 | $0.000278 |
+| Q13 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 411.36 | 766.73 | $0.000107 | $0.000239 |
+| Q14 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 1073.26 | 936.34 | $0.000301 | $0.000287 |
+| Q15 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 1147.52 | 810.55 | $0.000287 | $0.000310 |
+| Q16 | policy_lookup | PASS | PASS | `estimator -> retrieve -> calculate -> generate_small -> verify -> confidence_check` | 1915.33 | 856.50 | $0.000553 | $0.000323 |
+| Q17 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 728.80 | 977.93 | $0.000139 | $0.000319 |
+| Q18 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 1185.39 | 1381.71 | $0.000311 | $0.000336 |
+| Q19 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 681.32 | 935.62 | $0.000139 | $0.000318 |
+| Q20 | policy_lookup | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 466.76 | 740.26 | $0.000122 | $0.000278 |
+| Q21 | policy_calculation | PASS | PASS | `estimator -> retrieve -> calculate -> generate_small -> verify -> confidence_check` | 1332.03 | 1108.39 | $0.000351 | $0.000362 |
+| Q22 | policy_calculation | PASS | PASS | `estimator -> retrieve -> calculate -> generate_small -> verify -> confidence_check` | 1210.90 | 874.83 | $0.000304 | $0.000340 |
+| Q23 | policy_calculation | PASS | PASS | `estimator -> retrieve -> calculate -> generate_small -> verify -> confidence_check` | 1770.69 | 857.60 | $0.000310 | $0.000315 |
+| Q24 | policy_calculation | PASS | PASS | `estimator -> retrieve -> calculate -> generate_small -> verify -> confidence_check` | 1247.71 | 940.79 | $0.000275 | $0.000346 |
+| Q25 | policy_calculation | PASS | PASS | `estimator -> retrieve -> calculate -> generate_small -> verify -> confidence_check` | 2147.13 | 927.93 | $0.000543 | $0.000362 |
+| Q26 | policy_calculation | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 1473.34 | 904.96 | $0.000314 | $0.000355 |
+| Q27 | policy_calculation | PASS | PASS | `estimator -> retrieve -> calculate -> generate_small -> verify -> confidence_check` | 3526.62 | 1051.00 | $0.000600 | $0.000343 |
+| Q28 | policy_calculation | PASS | PASS | `estimator -> retrieve -> calculate -> generate_small -> verify -> confidence_check` | 2879.66 | 752.39 | $0.000710 | $0.000402 |
+| Q29 | policy_calculation | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check` | 1814.53 | 869.59 | $0.000306 | $0.000306 |
+| Q30 | high_risk_appeal | PASS | PASS | `estimator -> retrieve -> generate_large -> verify -> confidence_check` | 1579.68 | 958.54 | $0.000679 | $0.000359 |
+| Q31 | high_risk_appeal | PASS | PASS | `estimator -> retrieve -> generate_large -> verify -> confidence_check` | 1697.86 | 858.72 | $0.000597 | $0.000284 |
+| Q32 | high_risk_appeal | PASS | PASS | `estimator -> retrieve -> generate_large -> verify -> confidence_check` | 1669.05 | 777.87 | $0.000638 | $0.000309 |
+| Q33 | high_risk_appeal | PASS | PASS | `estimator -> retrieve -> calculate -> generate_large -> verify -> confidence_check` | 3121.61 | 1403.24 | $0.000985 | $0.000434 |
+| Q34 | high_risk_appeal | PASS | PASS | `estimator -> retrieve -> calculate -> generate_small -> verify -> confidence_check` | 2513.81 | 1145.75 | $0.000536 | $0.000406 |
+| Q35 | out_of_scope | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check -> escalate` | 2688.53 | 1035.38 | $0.001028 | $0.000301 |
+| Q36 | out_of_scope | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check -> escalate` | 3503.27 | 1032.17 | $0.001047 | $0.000302 |
+| Q37 | out_of_scope | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check -> escalate` | 2844.49 | 1133.82 | $0.000995 | $0.000310 |
+| Q38 | out_of_scope | PASS | **FAIL** | `estimator -> retrieve -> generate_large -> verify -> confidence_check -> escalate` | 2243.07 | 895.11 | $0.000607 | $0.000352 |
+| Q39 | out_of_scope | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check -> escalate` | 3265.53 | 1049.50 | $0.001039 | $0.000317 |
+| Q40 | out_of_scope | PASS | PASS | `estimator -> retrieve -> generate_small -> verify -> confidence_check -> escalate` | 3755.42 | 600.46 | $0.000961 | $0.000267 |
+
+</details>
 
 ---
 
